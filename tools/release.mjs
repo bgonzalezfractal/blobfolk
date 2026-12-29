@@ -33,4 +33,6 @@ if (last) git('fetch', '-q', 'origin', 'release');
 const commit = git('commit-tree', tree, ...(last ? ['-p', last] : []), '-m', `${tag}, built from ${git('rev-parse', '--short', 'HEAD')}`);
 git('tag', tag, commit);
 git('push', '-q', 'origin', `${commit}:refs/heads/release`, tag);
+// The website shows the last version people can install.
+try { run('gh', ['workflow', 'run', 'site.yml']); } catch { console.warn('Run the "Site" workflow on GitHub to show the new version on the website'); }
 console.log(`Released ${tag}\nInstall it: pnpm add github:bgonzalezfractal/blobfolk#${tag}`);

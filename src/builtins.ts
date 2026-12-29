@@ -1,6 +1,7 @@
 import { registerLazy } from './define';
 
 // The built-in names. Each one is downloaded only when somebody uses it.
+// Written by `npm run add`.
 registerLazy('ronda', () => import('./characters/ronda'));
 registerLazy('gota', () => import('./characters/gota'));
 registerLazy('chispa', () => import('./characters/chispa'));

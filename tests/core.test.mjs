@@ -8,8 +8,9 @@ import * as B from '../dist/index.js';
 import { chatActivity, expressTool, toActivity } from '../dist/agents.js';
 import { Character } from '../dist/react.js';
 import '../dist/element.js';
+import { lists, roster } from '../tools/add.mjs';
 
-const ids = ['ronda', 'gota', 'chispa', 'tilde', 'pila', 'nube', 'pliego'];
+const ids = roster();
 const defs = await Promise.all(ids.map((id) => B.loadCharacter(id)));
 
 test('the same name gives the same character, other names give others', () => {
@@ -42,11 +43,15 @@ test('states blend: a change always starts from the current pose', () => {
   }
 });
 test('each character has presets, palettes and only uses the public contract', () => {
-  for (const d of defs) { assert.ok(d.palettes.length >= 8, d.id); assert.ok(Object.keys(d.presets).length >= 5, d.id); for (const p of Object.keys(d.presets)) B.createLook(d, { preset: p }); }
+  for (const d of defs) { const presets = Object.keys(d.presets ?? {}); assert.ok(d.palettes.length >= 8, `${d.id} has ${d.palettes.length} palettes. It needs 8 or more`); assert.ok(presets.length >= 5, `${d.id} has ${presets.length} presets. It needs 5 or more`); for (const p of presets) B.createLook(d, { preset: p }); }
   for (const f of readdirSync('src/characters')) for (const [, from] of readFileSync(`src/characters/${f}`, 'utf8').matchAll(/from '([^']+)'/g)) assert.equal(from, '../public', f);
 });
+test('every character file is in the lists', () => {
+  for (const [f, text] of Object.entries(lists())) assert.equal(readFileSync(f, 'utf8'), text, `${f} is out of date. Run: npm run add`);
+  for (const [i, d] of defs.entries()) assert.equal(d.id, ids[i], `src/characters/${ids[i]}.ts has the id "${d.id}"`);
+});
 test('a broken character is refused with a reason', () => {
-  const g = defs[1];
+  const g = B.getCharacter('gota');
   assert.throws(() => B.defineCharacter({ ...g, id: 'Bad Id' }), /id must be/);
   assert.throws(() => B.defineCharacter({ ...g, id: 'x', shader: 'void main(){}' }), /vec4 character/);
   assert.throws(() => B.defineCharacter({ ...g, id: 'x', activities: { ...g.activities, idle: () => ({ nope: 1 }) } }), /"nope", which is not in params/);

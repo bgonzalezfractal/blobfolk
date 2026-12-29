@@ -8,7 +8,9 @@
 >
 > `npm install github:bgonzalezfractal/blobfolk#v0.2.0`
 
-## See them
+**[See them alive, and read the docs](https://bgonzalezfractal.github.io/blobfolk/)**
+
+## See them on your computer
 
 ```sh
 npm install && npm run build
@@ -80,6 +82,10 @@ In Claude Code you can also install it as a plugin:
 Then ask: *"Make me a character for my bakery's assistant."*
 
 A character runs shader code on the GPU of whoever visits. Only install characters you trust.
+
+### Add it to the library
+
+Open a pull request with your character: `npm run add <name>` prepares everything. The steps, and what gets merged, are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Good to know
 

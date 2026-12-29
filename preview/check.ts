@@ -98,8 +98,10 @@ export function audit(def: CharacterDefinition): Report {
   // Cost. Reading a pixel makes the GPU finish
   const gl = (engine as unknown as { gl: WebGL2RenderingContext }).gl, one = new Uint8Array(4), big = document.createElement('canvas').getContext('2d')!;
   const cost = (activity: Activity) => { const a = new Actor(def, base); a.activity = activity; const run = (i: number) => { engine.render([{ def, look: base, colors: lookColors(base), frame: a.at(1 + i * 0.02), pixels: 1248, target: big }]); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); }; for (let i = 0; i < 8; i++) run(i); const t = performance.now(); for (let i = 0; i < 40; i++) run(i); return (performance.now() - t) / 40; };
-  const best = (a: Activity) => Math.min(cost(a), cost(a), cost(a)), idle = best('idle'), working = best('working'), gpu = gl.getExtension('WEBGL_debug_renderer_info');
-  out.notes.push(`GPU: ${idle.toFixed(1)} ms idle, ${working.toFixed(1)} ms working, at 480 px and 2x, on ${gpu ? gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL) : 'this computer'}`);
+  const gpu = gl.getExtension('WEBGL_debug_renderer_info'), renderer = gpu ? String(gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL)) : 'this computer';
+  if (/swiftshader|llvmpipe|software/i.test(renderer)) { out.notes.push('Speed not measured: this computer draws without a GPU'); return out; }
+  const best = (a: Activity) => Math.min(cost(a), cost(a), cost(a)), idle = best('idle'), working = best('working');
+  out.notes.push(`GPU: ${idle.toFixed(1)} ms idle, ${working.toFixed(1)} ms working, at 480 px and 2x, on ${renderer}`);
   if (Math.max(idle, working) > 8) out.warnings.push('Slow to draw. Aim for about 5 ms on a fast laptop');
   return out;
 }

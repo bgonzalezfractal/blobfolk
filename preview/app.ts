@@ -1,10 +1,10 @@
-import { getCharacter, loadCharacter, mount, renderStill, engine, createLook, ACTIVITIES, FEELINGS, GESTURES, type Activity, type CharacterDefinition, type CharacterHandle, type CharacterOptions, type Feeling } from '../src/index';
+import { characterIds, getCharacter, loadCharacter, mount, renderStill, engine, createLook, ACTIVITIES, FEELINGS, GESTURES, type Activity, type CharacterDefinition, type CharacterHandle, type CharacterOptions, type Feeling } from '../src/index';
 import css from './style';
 import { THEMES } from './themes';
 export * from '../src/index';
 export { audit, sheet } from './check';
 
-const BUILT_IN = ['ronda', 'gota', 'chispa', 'tilde', 'pila', 'nube', 'pliego'];
+const BUILT_IN = characterIds();
 type Child = Node | string | null | undefined | false;
 const h = (tag: string, props: Record<string, unknown> = {}, ...children: Child[]): HTMLElement => {
   const e = document.createElement(tag);

@@ -4,3 +4,4 @@ dist/
 *.log
 reference/ronda-mesh/bundle.js
 character-check/
+_site/
