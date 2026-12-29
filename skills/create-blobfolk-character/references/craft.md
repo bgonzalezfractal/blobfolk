@@ -2,7 +2,7 @@
 
 ## The ones that exist
 
-Yours has to be as different from these as they are from each other.
+Look at them: [assets/characters.jpg](../assets/characters.jpg), or alive with `npx blobfolk preview`. Yours has to be as different from these as they are from each other.
 
 | | Material | Silhouette | Moves like |
 |---|---|---|---|

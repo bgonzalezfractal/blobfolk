@@ -13,6 +13,7 @@ const help = `blobfolk: living characters for AI agents
   blobfolk new <name>                         create <name>.ts from the template
   blobfolk preview [files...] [--port 4747]   live page that reloads when you save
   blobfolk check <file> [views...]            automatic checks and pictures of every state (needs Chrome or Edge)
+  blobfolk picture <page.html> [--out file]   takes a picture of any local page, for example your sketches
   blobfolk export [files...] [--out file]     one HTML file you can open, send or host anywhere
 
 Views for check: states feelings gestures presets sizes gaze seeds:40 seeds:40:still
@@ -58,6 +59,11 @@ if (command === 'new') {
   } catch (e) { for (const x of b?.errors ?? []) console.error(x); console.error(e.message); bad = true; }
   finally { await b?.close(); rmSync(temp, { recursive: true, force: true }); }
   process.exit(bad ? 1 : 0);
+} else if (command === 'picture') {
+  const out = resolve(flag('out', `${(args[0] ?? '').replace(/\.\w+$/, '')}.png`));
+  if (!args[0] || !existsSync(args[0])) { console.error('Which page? For example: blobfolk picture character-directions.html'); process.exit(1); }
+  const { browser } = await import('./browser.mjs'), b = await browser();
+  try { await b.open(pathToFileURL(resolve(args[0])).href); writeFileSync(out, await b.picture()); console.log(out); } finally { await b.close(); }
 } else if (command === 'preview') {
   const port = Number(flag('port', 4747)), open = new Set();
   for (const f of args) { if (!existsSync(f)) { console.error(`${f} does not exist`); process.exit(1); } let wait; watch(dirname(resolve(f)), () => { clearTimeout(wait); wait = setTimeout(() => open.forEach((r) => r.write('data: 1\n\n')), 80); }); }

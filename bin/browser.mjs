@@ -34,7 +34,7 @@ export async function browser() {
       errors, close,
       async open(address) { const done = new Promise((r) => { loaded = r; }); await page('Page.navigate', { url: address }); await done; },
       async run(expression) { const r = await page('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description ?? r.exceptionDetails.text).split('\n')[0].replace(/^Error: /, '')); return r.result.value; },
-      async picture() { const { result } = await page('Runtime.evaluate', { expression: "document.getElementById('r').getBoundingClientRect().height", returnByValue: true }); const { data } = await page('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1320, height: Math.ceil(result.value), scale: 1 } }); return Buffer.from(data, 'base64'); },
+      async picture() { const { result } = await page('Runtime.evaluate', { expression: "(document.getElementById('r') ?? document.documentElement).getBoundingClientRect().height", returnByValue: true }); const { data } = await page('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1320, height: Math.ceil(result.value), scale: 1 } }); return Buffer.from(data, 'base64'); },
     };
   } catch (e) { await close(); throw e; }
 }

@@ -35,7 +35,7 @@ With no project, make an empty folder, run `npm init -y` there and do the same. 
 
 ## 2. Understand the idea
 
-Find out what the character is for, who will see it, and anything it must or must not be. Read what the project already tells you (name, colours, tone) before asking. Ask at most three short questions, only about what would change the design. "Surprise me" is a complete answer.
+Find out what the character is for, who will see it, and anything it must or must not be. Read what the project already tells you (name, colours, tone) before asking. If the request already gives you something to imagine, ask nothing now: put your questions next to the directions in step 4. Ask first, at most three short questions, only when you could not draw anything useful without the answer. "Surprise me" is a complete answer.
 
 ## 3. Show three directions
 
@@ -43,11 +43,17 @@ Read [references/craft.md](references/craft.md) first. It has the characters tha
 
 The three must differ in **silhouette, material and way of moving**. Three colours or three animals in the same style is one direction. None may look like an existing Blobfolk character or a known character from a company, game or film. Before showing them, ask yourself: would I have proposed these for any other request? If so, start again from the person's world: its objects, tools, places and materials.
 
-Draw them; words are not enough. Write one plain HTML file, `character-directions.html`, with inline SVG and no libraries. For each direction draw four moments side by side: idle, working, waiting for the person, done. Add the name, the material, one sentence on how it moves, and one honest risk. Put your recommendation first. Take a picture of the page or open it, look at it, and fix what is ugly before you show it.
+Draw them; words are not enough. Write one plain HTML file, `character-directions.html`, with inline SVG and no libraries. For each direction draw four moments side by side: idle, working, waiting for the person, done. Add the name, the material, one sentence on how it moves, and one honest risk. Put your recommendation first. Then look at it and fix what is ugly before you show it:
+
+```sh
+npx blobfolk picture character-directions.html
+```
+
+Tips for sketches that look good: draw big simple shapes first and outline nothing; use one light side and one dark side per shape; keep one line width; put every moment on the same ground line; 3 or 4 colours. Two or three rounds are normal.
 
 ## 4. Stop and wait
 
-Show the page, say which one you would choose and why in one sentence, and ask which they want. **Then end your turn.** Do not write the character yet. This is the only planned stop, and it is the choice that matters most. They may mix directions or ask for others.
+Open the page for them, or give its path, and attach the picture if you can. Say which one you would choose and why in one sentence, ask which they want, and add any question whose answer would improve it. **Then end your turn.** Do not write the character yet. This is the only planned stop, and it is the choice that matters most. They may mix directions or ask for others.
 
 Only if they already said not to stop: choose your recommendation, say so, and continue.
 
@@ -94,6 +100,6 @@ Then open **every** picture and go through [references/review.md](references/rev
 - Show it live with `npx blobfolk preview <name>.ts`, or make one file to open or send with `npx blobfolk export <name>.ts`.
 - Show how to use it: import the file once, then `<Character is="<name>" seed="any name" activity="thinking" size={96} />` from `blobfolk/react`, or `<blob-folk character="<name>">` with `blobfolk/element`.
 - Say what you are not happy with and what you did not test, with the measured GPU time.
-- Delete `character-directions.html` and `character-check/`, which you made, unless they want them.
+- Delete `character-directions.html`, its picture and `character-check/`, which you made, unless they want them.
 
 Do not publish, upload or open a pull request unless asked. A character runs code on the GPU of whoever sees it, so only add characters from people you trust.
