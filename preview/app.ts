@@ -38,7 +38,7 @@ export async function showcase(given: (CharacterDefinition | undefined)[] = []):
   }));
 
   // ---- the stage: one character, every control
-  const state: { seed: string; preset: string; activity: Activity; feeling: Feeling; size: number; tab: string } = { seed: '', preset: '', activity: 'idle', feeling: 'neutral', size: 340, tab: 'React' };
+  const state: { seed: string; preset: string; activity: Activity; feeling: Feeling; size: number; tab: string } = { seed: '', preset: '', activity: 'idle', feeling: 'neutral', size: innerWidth < 820 ? 240 : 340, tab: 'React' };
   const actor = h('div', { class: 'actor' }), big = seat({ is: current, size: state.size });
   actor.append(big.el);
   const stills = h('div', { class: 'stills' }), code = h('code'), facts = h('p', { class: 'facts' });

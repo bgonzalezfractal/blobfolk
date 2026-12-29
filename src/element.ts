@@ -1,3 +1,4 @@
+import './builtins';
 import { mount, type CharacterHandle, type CharacterOptions } from './mount';
 import type { Activity, Feeling, Gesture } from './types';
 

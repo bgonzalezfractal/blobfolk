@@ -1,0 +1,8 @@
+import { registerLazy } from './define';
+
+// The built-in names. Each one is downloaded only when somebody uses it.
+registerLazy('ronda', () => import('./characters/ronda'));
+registerLazy('gota', () => import('./characters/gota'));
+registerLazy('chispa', () => import('./characters/chispa'));
+registerLazy('tilde', () => import('./characters/tilde'));
+registerLazy('pila', () => import('./characters/pila'));

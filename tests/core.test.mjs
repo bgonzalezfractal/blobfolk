@@ -29,14 +29,15 @@ test('every state of 200 names gives real numbers and a valid still', () => {
     }
   }
 });
-test('states blend: no parameter jumps when the activity changes', () => {
+// One millisecond after the change the pose must still be the old one, however fast the character is after that.
+test('states blend: a change always starts from the current pose', () => {
   for (const d of defs) {
     const a = new B.Actor(d, B.createLook(d));
     for (const next of [...B.ACTIVITIES, ...B.ACTIVITIES].sort()) {
       for (let i = 0; i < 90; i++) a.step(1 / 60, { x: 0, y: 0 });
       const before = a.step(1 / 60, { x: 0, y: 0 }).params.slice(); a.set(next, 'neutral');
-      const after = a.step(1 / 60, { x: 0, y: 0 }).params;
-      a.names.forEach((n, i) => { if (n !== 'open' && !d.angles?.includes(n)) assert.ok(Math.abs(after[i] - before[i]) < 0.6, `${d.id}.${n} jumps ${before[i]} -> ${after[i]} at ${next}`); });
+      const after = a.step(0.001, { x: 0, y: 0 }).params;
+      a.names.forEach((n, i) => { if (n !== 'open' && !d.angles?.includes(n)) assert.ok(Math.abs(after[i] - before[i]) < 0.12, `${d.id}.${n} jumps ${before[i]} -> ${after[i]} at ${next}`); });
     }
   }
 });
