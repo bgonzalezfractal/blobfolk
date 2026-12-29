@@ -17,7 +17,7 @@ float map(vec3 q){vec3 p=toBody(q);
  else d=bfMin(d,bfEllipsoid(p-vec3(0,-.98,0),vec3(.5,.14,.45)),.3);
  if(p_handL>.01){float h=p_handL;d=bfMin(d,bfEllipsoid(p-vec3(-(.78+.36*h)*t_plump,mix(-.25,.28,p_upL),.15),vec3(.24,.16,.16)*h),.34);}
  if(p_handR>.01){float h=p_handR;d=bfMin(d,bfEllipsoid(p-vec3((.78+.36*h)*t_plump,mix(-.25,.28,p_upR),.15),vec3(.24,.16,.16)*h),.34);}
- if(t_kind==1.)d=bfMin(d,length(p-vec3(-dropP.x*.92,.86,.05))-.21*t_drop,.5*(1.-p_melt));
+ if(t_kind==1.)d=bfMin(d,length(p-vec3(-t_side*.79,.86,.05))-.21*t_drop,.5*(1.-p_melt));
  if(t_kind==2.)d=bfMin(d,length(p-vec3(-t_side*1.12,-.62,-.1))-.2*t_drop,.6);
  if(p_split>.01)for(int i=0;i<3;i++)d=bfMin(d,length(q-vec3(p_x,p_y,0)-orb(float(i))*mix(.4,1.,p_split))-.2*p_split,.3);
  d=bfMin(d,length(q-dropP)-p_dr*t_drop,max(.02,p_dk));return d+w;}
@@ -62,7 +62,7 @@ vec4 character(vec2 uv){
  if(hit)c=shade(ro,rd,ro+rd*t);else if(best<px*1.5){c=shade(ro,rd,ro+rd*bt);c*=1.-smoothstep(0.,px*1.5,best);}
  // light in the air: a halo on the drop that calls, a glow when everything went well
  vec2 w=uv*1.47;float far=length(w-dropP.xy);
- float ring=fract(uTime*.8);float call=p_beat*(.5*exp(-far*far*7.)+.75*(1.-ring)*smoothstep(.05,.0,abs(far-.3-ring*.26)));
+ float ring=fract(uTime*.8);float call=p_beat*(.5*exp(-far*far*7.)+.75*(1.-ring)*smoothstep(.05,.0,abs(far-.29-ring*.17)));
  float air=clamp(call,0.,1.)+p_glow*.3*exp(-pow(max(0.,length((w-anchor.xy)*vec2(1.,.95))-.95),2.)*7.);
  vec4 g=vec4(mix(cC,vec3(1.),.1)*air,air);return c+g*(1.-c.a);}
 `;
@@ -133,7 +133,7 @@ export const gota = defineCharacter({
     // Holds the drop up like a raised hand, looks at you and taps a foot.
     waiting: (t, { time }) => {
       const up = abs(sin(t * 2.6)) ** 0.7;
-      return { dx: 0.02, dy: 1.32 + up * 0.17, dz: 0.2, dr: 0.27, dk: 0.12, beat: 0.75 + 0.25 * sin(t * 5.2), handL: 1, upL: 1, handR: 1, upR: 1, wide: 0.45, lookY: 0.05, tilt: sin(t * 1.3) * 0.1, step: max(0, sin(t * 7)) * 0.8, squash: -0.1 * up };
+      return { dx: 0.02, dy: 1.24 + up * 0.13, dz: 0.2, dr: 0.27, dk: 0.12, beat: 0.75 + 0.25 * sin(t * 5.2), handL: 1, upL: 1, handR: 1, upR: 1, wide: 0.45, lookY: 0.05, tilt: sin(t * 1.3) * 0.1, step: max(0, sin(t * 7)) * 0.8, squash: -0.1 * up };
     },
     // Everything rejoins with a jump, then she glows.
     done: (t, { time }) => {
@@ -184,7 +184,7 @@ export const gota = defineCharacter({
       else { const rx = (t.eye === 2 ? 2.8 : t.eye === 1 ? 2.4 : 1.9) * k * (wide ? 1.3 : 1), ry = (t.eye === 2 ? 2.8 : 4) * k * (work ? 0.6 : 1); out += `<rect x="${(cx - rx).toFixed(1)}" y="${(ey - ry).toFixed(1)}" width="${(rx * 2).toFixed(1)}" height="${(ry * 2).toFixed(1)}" rx="${rx.toFixed(1)}" fill="${ink}"${fail || feeling === 'worried' ? ` transform="rotate(${e * -24} ${cx.toFixed(1)} ${ey})"` : ''}/>`; }
     }
     if ((activity === 'speaking' || feeling === 'surprised') && !tiny) out += `<ellipse cx="50" cy="${ey + 8}" rx="2.4" ry="3" fill="${ink}"/>`;
-    return out;
+    return activity === 'listening' ? `<g transform="rotate(9 50 88)">${out}</g>` : out;
   },
 });
 export default gota;

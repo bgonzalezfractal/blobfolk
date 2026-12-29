@@ -1,6 +1,6 @@
 {
   "name": "blobfolk",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Living characters for AI agents, drawn in code. One small shader each, no dependencies.",
   "type": "module",
@@ -67,9 +67,12 @@
   "files": [
     "dist",
     "!dist/sheets",
+    "!dist/samples.html",
     "bin",
     "templates",
-    "docs/new-character.md"
+    "src/characters",
+    "docs/new-character.md",
+    "skills"
   ],
   "sideEffects": [
     "./dist/index.js",
@@ -84,8 +87,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "samples": "node tools/build.mjs --fast && node bin/blobfolk.mjs preview",
-    "sheet": "node tools/sheet.mjs",
-    "check": "tsc --noEmit -p .",
+    "check": "tsc --noEmit -p . && tsc -p preview",
     "test": "node --test tests/*.test.mjs",
     "release": "node tools/release.mjs"
   },

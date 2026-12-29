@@ -2,6 +2,7 @@ import { getCharacter, loadCharacter, mount, renderStill, engine, createLook, AC
 import css from './style';
 import { THEMES } from './themes';
 export * from '../src/index';
+export { audit, sheet } from './check';
 
 const BUILT_IN = ['ronda', 'gota', 'chispa', 'tilde', 'pila', 'nube', 'pliego'];
 type Child = Node | string | null | undefined | false;
@@ -63,7 +64,7 @@ export async function showcase(given: (CharacterDefinition | undefined)[] = []):
       h('div', { class: 'field' }, h('h3', {}, 'Presets'), presets),
       h('div', { class: 'field' }, h('h3', {}, 'Size'), size),
       h('div', { class: 'field' }, h('div', { class: 'row between' }, h('h3', {}, 'Use it'), tabs), h('pre', {}, code))));
-  const picked = (): Partial<CharacterOptions> => ({ seed: state.seed || undefined, preset: state.preset || undefined });
+  const picked = (): { seed?: string; preset?: string } => ({ seed: state.seed || undefined, preset: state.preset || undefined });
   function snippet(): string {
     const id = current.id, attrs: [string, string | number][] = [];
     if (state.preset) attrs.push(['preset', state.preset]); if (state.seed) attrs.push(['seed', state.seed]);

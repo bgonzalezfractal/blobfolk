@@ -6,7 +6,7 @@
 
 > In development. Not on npm yet. Install it from GitHub:
 >
-> `npm install github:bgonzalezfractal/blobfolk#v0.1.1`
+> `npm install github:bgonzalezfractal/blobfolk#v0.2.0`
 
 ## See them
 
@@ -57,10 +57,27 @@ agent.gesture('celebrate')
 ```sh
 npx blobfolk new ajolote            # one file, ready to change
 npx blobfolk preview ajolote.ts     # every state and variation, reloads when you save
+npx blobfolk check ajolote.ts       # finds what is broken and takes pictures of every state
 npx blobfolk export ajolote.ts      # one HTML file to open, send or host anywhere
 ```
 
 Import the file and it answers to its name like the others: `<Character is="ajolote" />`. Guide: [docs/new-character.md](docs/new-character.md).
+
+### Or ask your coding agent
+
+The skill `create-blobfolk-character` takes an agent from your idea to a finished character. It draws three directions, waits for you to choose, builds it, looks at its own work and fixes it. It follows the open [Agent Skills](https://agentskills.io) format. From your own project:
+
+```sh
+npx skills add bgonzalezfractal/blobfolk       # Codex, Cursor, Gemini CLI, Copilot, Claude Code and others
+```
+
+In Claude Code you can also install it as a plugin:
+
+```
+/plugin install blobfolk --marketplace bgonzalezfractal/blobfolk
+```
+
+Then ask: *"Make me a character for my bakery's assistant."*
 
 A character runs shader code on the GPU of whoever visits. Only install characters you trust.
 

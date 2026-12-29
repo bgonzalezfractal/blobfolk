@@ -1,0 +1,6 @@
+{
+  "name": "blobfolk",
+  "owner": { "name": "Benjamín González Guerrero" },
+  "description": "Living characters for AI agents, drawn in code.",
+  "plugins": [{ "name": "blobfolk", "source": "./", "description": "Create living characters for AI agents, drawn in code." }]
+}

@@ -3,6 +3,9 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { dirname, extname, resolve } from 'node:path';
 
+process.removeAllListeners('warning');
+process.on('warning', (w) => { if (!/stripTypeScriptTypes/.test(w.message)) console.warn(w.message); });
+
 const here = new URL('.', import.meta.url).pathname;
 const data = (js) => `data:text/javascript;base64,${Buffer.from(js).toString('base64')}`;
 
@@ -13,7 +16,7 @@ function locate(from, spec) {
 }
 
 /** `files` are character files. Each must have a default export made with defineCharacter(). */
-export async function page(files, { title = 'Characters', reload = false } = {}) {
+export async function page(files, { title = 'Characters', reload = false, bare = false } = {}) {
   const imports = { blobfolk: data(readFileSync(resolve(here, '../dist/preview.js'), 'utf8')) }, ids = new Map();
   const add = (file) => {
     if (ids.has(file)) return ids.get(file);
@@ -29,6 +32,6 @@ export async function page(files, { title = 'Characters', reload = false } = {})
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title.replace(/[<&]/g, '')}</title>
 <script type="importmap">${JSON.stringify({ imports })}</script><body><div id="app"></div>
 <script type="module">const fail=(e)=>{document.getElementById('app').innerHTML='<pre style="padding:2rem;white-space:pre-wrap;font:15px ui-monospace,monospace"></pre>';document.querySelector('pre').textContent=String(e&&e.message||e)};
-try{const lib=await import('blobfolk');const mine=await Promise.all(${JSON.stringify(mine)}.map((m)=>import(m)));lib.showcase(mine.map((m)=>m.default))}catch(e){fail(e)}
+try{const lib=await import('blobfolk');const mine=await Promise.all(${JSON.stringify(mine)}.map((m)=>import(m)));${bare ? 'window.lib=lib;window.def=mine[0].default}catch(e){window.failed=e}' : 'lib.showcase(mine.map((m)=>m.default))}catch(e){fail(e)}'}
 ${reload ? "new EventSource('/changes').onmessage=()=>location.reload()" : ''}</script></body></html>`;
 }

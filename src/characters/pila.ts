@@ -315,8 +315,8 @@ export const pila = defineCharacter({
     },
     // One, two, three. A small bow, then rest.
     done: (t, c) => {
-      const bow = ease((t - 1.35) / 0.3) - ease((t - 1.95) / 0.35), a = drop(t, 0.42), b = drop(t, 0.62), d = drop(t, 0.82);
-      return stack(c, { g0: a * 0.035, g1: GAP + b * 0.09, g2: GAP + d * 0.15, tYaw: (1 - ease((t - 0.3) / 0.5)) * -0.5, bYaw: (1 - ease(t / 0.42)) * 0.4, mPitch: bow * 0.1, tPitch: bow * 0.2 }, { joy: ease((t - 0.62) / 0.2), glow: ease((t - 0.8) / 0.2), nod: bow * 0.5 });
+      const bow = ease((t - 1.35) / 0.3) - ease((t - 1.95) / 0.35), a = drop(t, 0.42), b = drop(t, 0.62), d = drop(t, 0.82), proud = ease((t - 2.5) / 0.3);
+      return stack(c, { g0: a * 0.035, g1: GAP + b * 0.09, g2: GAP + d * 0.15 + proud * 0.05, tYaw: (1 - ease((t - 0.3) / 0.5)) * -0.5, bYaw: (1 - ease(t / 0.42)) * 0.4, mPitch: bow * 0.1, tPitch: bow * 0.2, tTilt: proud * -0.24, tX: proud * 0.07 }, { joy: ease((t - 0.62) / 0.2), glow: ease((t - 0.8) / 0.2), nod: bow * 0.5 });
     },
     // It toppled. The hat rocks on the floor and stops.
     failed: (t, c) => { const s = noTraits(c), r = exp(-t * 2.6) * cos(t * 11); return stack(c, { fall: 1, tTilt: r * 0.14, tYaw: 0, mTilt: -0.13 * s, mX: -0.07 * s, mYaw: 0.16 * s, bYaw: -0.3 * s }, { x: -0.28 * s, worry: 1, dim: 1, lookX: 0.35 * s, lookY: -0.75, open: 0.85 }); },
