@@ -1,0 +1,89 @@
+{
+  "name": "blobfolk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Living characters for AI agents, drawn in code. One small shader each, no dependencies.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "default": "./dist/element.js"
+    },
+    "./agents": {
+      "types": "./dist/agents.d.ts",
+      "default": "./dist/agents.js"
+    },
+    "./ronda": {
+      "types": "./dist/characters/ronda.d.ts",
+      "default": "./dist/characters/ronda.js"
+    },
+    "./gota": {
+      "types": "./dist/characters/gota.d.ts",
+      "default": "./dist/characters/gota.js"
+    },
+    "./chispa": {
+      "types": "./dist/characters/chispa.d.ts",
+      "default": "./dist/characters/chispa.js"
+    },
+    "./tilde": {
+      "types": "./dist/characters/tilde.d.ts",
+      "default": "./dist/characters/tilde.js"
+    },
+    "./pila": {
+      "types": "./dist/characters/pila.d.ts",
+      "default": "./dist/characters/pila.js"
+    },
+    "./nube": {
+      "types": "./dist/characters/nube.d.ts",
+      "default": "./dist/characters/nube.js"
+    },
+    "./pliego": {
+      "types": "./dist/characters/pliego.d.ts",
+      "default": "./dist/characters/pliego.js"
+    }
+  },
+  "bin": {
+    "blobfolk": "./bin/blobfolk.mjs"
+  },
+  "files": [
+    "dist",
+    "!dist/sheets",
+    "bin",
+    "templates",
+    "docs/new-character.md"
+  ],
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/react.js",
+    "./dist/element.js",
+    "./dist/characters/*.js",
+    "./dist/chunks/*.js",
+    "./src/builtins.ts",
+    "./src/element.ts",
+    "./src/characters/*.ts"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bgonzalezfractal/blobfolk.git"
+  }
+}

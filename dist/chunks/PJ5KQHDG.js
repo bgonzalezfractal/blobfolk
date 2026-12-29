@@ -1,0 +1,1 @@
+var e=["idle","listening","thinking","speaking","working","waiting","done","failed"],t=["neutral","happy","curious","worried","surprised","sleepy"],r=["nod","wave","celebrate"],n={open:1,joy:0,rest:0,worry:0,wide:0,wink:0,mouth:0,lookX:0,lookY:0,turn:0,nod:0,tilt:0,x:0,y:0,squash:0,glow:0,dim:0};export{e as a,t as b,r as c,n as d};
