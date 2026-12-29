@@ -5,7 +5,7 @@ export default `
 h1,h2,h3,p,figure,pre{margin:0}h1,h2{font-weight:700;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}h1{font-size:clamp(2rem,4vw,3rem)}h2{font-size:clamp(1.6rem,3vw,2.4rem)}h3{font-size:.95rem;font-weight:600}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}:focus-visible{outline:3px solid var(--accent,#5a45c9);outline-offset:2px}
 header{display:flex;align-items:baseline;gap:1.25rem;padding:1.5rem clamp(1rem,3vw,2.5rem)}header p{color:var(--soft)}.mode{margin-left:auto;padding:.4rem .9rem;border-radius:99px;background:var(--fill)}
-.seat{width:100%;aspect-ratio:1;position:relative}
+#app{overflow-x:clip}.seat{width:100%;aspect-ratio:1;position:relative}
 .lineup{display:flex;padding:0 clamp(0rem,3vw,2.5rem);gap:.5rem}
 .ground{flex:1;min-width:0;background:var(--l);padding:clamp(1.5rem,5vw,5rem) clamp(.5rem,1.6vw,1.75rem) 1.25rem;border-radius:1.5rem;text-align:left;transition:flex .5s cubic-bezier(.2,.8,.2,1)}[data-mode=dark] .ground{background:var(--d)}
 .ground:hover{flex:1.25}.ground .seat{max-width:20rem;margin:auto}.who{display:block;margin-top:1.75rem;line-height:1.25}.who strong{display:block;font-size:1.35rem;letter-spacing:-.02em}.who span{color:var(--soft)}
