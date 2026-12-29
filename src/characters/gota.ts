@@ -35,34 +35,34 @@ vec4 shade(vec3 ro,vec3 rd,vec3 p){vec3 n=nor(p);float fr=pow(1.-max(0.,dot(n,-r
  vec3 l=toBody(p);
  vec3 base=mix(cB,cA,smoothstep(-1.15,1.25,l.y+l.x*.25));
  if(t_inside==3.)base=mix(base,cC,.65*smoothstep(.1,.9,sin(l.y*4.5+sin(l.x*2.6+uTime*.5)*1.4+uTime*.3)));
- float toDrop=length(p.xy-dropP.xy);base=mix(base,cC,smoothstep(1.1,.1,toDrop)*.95);
- if(t_kind==1.)base=mix(base,cC,smoothstep(.8,.1,length(l.xy-vec2(-t_side*.79,.86)))*.8);
- if(t_kind==2.)base=mix(base,cC,smoothstep(.7,.1,length(l.xy-vec2(-t_side*1.12,-.62)))*.8);
+ float toDrop=length(p.xy-dropP.xy),kin=0.;base=mix(base,cC,smoothstep(1.1,.1,toDrop)*.95);
+ if(t_kind==1.)kin=smoothstep(.75,.08,length(l.xy-vec2(-t_side*.79,.86)));
+ if(t_kind==2.)kin=smoothstep(.65,.08,length(l.xy-vec2(-t_side*1.12,-.62)));
  base=mix(base,cC,smoothstep(.9,0.,length(l.xy-vec2(-.6*t_side,-.95)))*.55);
- float inSmall=0.;if(p_split>.01)for(int i=0;i<3;i++)inSmall=max(inSmall,smoothstep(.45,.15,length(p-vec3(p_x,p_y,0)-orb(float(i))*mix(.4,1.,p_split))));base=mix(base,cC,inSmall*.85*p_split);
+ float inSmall=0.;if(p_split>.01)for(int i=0;i<3;i++)inSmall=max(inSmall,smoothstep(.45,.15,length(p-vec3(p_x,p_y,0)-orb(float(i))*mix(.4,1.,p_split))));kin=max(kin,inSmall*p_split);base=mix(base,cC,kin*.92);
  float core=exp(-1.1*dot(l.xy-vec2(.05,-.2),l.xy-vec2(.05,-.2)));float thn=smoothstep(.9,.1,th);
  vec3 col=base*(.46+.34*th+.38*thn)+base*core*(.4+.6*p_glow);col+=env(ou)*base*.55*exp(-th*.35);
  // what floats inside
  if(t_inside==1.){for(int i=0;i<5;i++){float f=float(i);vec2 c=vec2(sin(f*2.4+uSeed)*.48,mod(f*.37+uTime*.11+uSeed,1.35)-.85);float r=.05+.03*sin(f*5.+uSeed);float d=length(l.xy-c-n.xy*.1)-r;col+=vec3(.5)*smoothstep(.025,.0,abs(d))*step(-.9,c.y)+cC*.22*smoothstep(.0,-.05,d);}}
  if(t_inside==2.){vec2 c=l.xy-vec2(.0,-.5)-n.xy*.12;float a=atan(c.y,c.x)+uTime*.3;float d=length(c)-.17-.055*cos(a*5.);col=mix(col,mix(cC,vec3(1.),.35)*1.15,.75*smoothstep(.05,-.03,d));col+=cC*.35*exp(-max(d,0.)*7.);}
  vec3 irid=.5+.5*cos(6.283*(vec3(.0,.33,.67)+fr*1.3+n.y*.35));col=mix(col,col*.55+irid*.75,fr*.75);
- col+=cC*(.5+.5*p_beat)*smoothstep(.62,.05,toDrop);col+=env(reflect(rd,n))*(.07+.75*fr);col+=base*pow(max(0.,dot(n,normalize(vec3(-.4,-.8,.3)))),2.)*.3;
+ col+=cC*(.5+.5*p_beat)*max(smoothstep(.62,.05,toDrop),kin*.95);col+=env(reflect(rd,n))*(.07+.75*fr);col+=base*pow(max(0.,dot(n,normalize(vec3(-.4,-.8,.3)))),2.)*.3;
  col+=base*p_glow*.35;
  float e=9.;if(l.z>.2)e=eyes(l.xy-vec2(uGaze.x*.17,-.08+uGaze.y*.13)-vec2(0,p_wide*.03));
  col+=vec3(.14)*exp(-max(e,0.)*14.);
  col=mix(col,vec3(dot(col,vec3(.3,.59,.11)))*vec3(.86,.9,1.)*.8,p_dim*.75);
  col=col/(1.+.18*dot(col,vec3(.33)));col=pow(clamp(col,0.,1.),vec3(.92));
- return vec4(mix(col,vec3(1.),1.-smoothstep(-uPx,uPx*1.4,e)),1.);}
+ return vec4(mix(col,cInk,1.-smoothstep(-uPx,uPx*1.4,e)),1.);}
 vec4 character(vec2 uv){
- vec3 ro=vec3(0,.05,7.6),rd=normalize(vec3(uv*.98,-4.7));
+ vec3 ro=vec3(0,.05,7.6),rd=normalize(vec3(uv*.9,-4.7));
  vec3 anchor=vec3(p_x,p_y,0);dropP=anchor+vec3(p_dx*t_side,p_dy,p_dz);
  float t=5.4,d,best=9.,bt=t;bool hit=false;
  for(int i=0;i<72;i++){d=map(ro+rd*t);if(d<best){best=d;bt=t;}if(d<.002){hit=true;break;}t+=d*.88;if(t>10.)break;}
- float px=uPx*1.6;vec4 c=vec4(0);
+ float px=uPx*1.47;vec4 c=vec4(0);
  if(hit)c=shade(ro,rd,ro+rd*t);else if(best<px*1.5){c=shade(ro,rd,ro+rd*bt);c*=1.-smoothstep(0.,px*1.5,best);}
  // light in the air: a halo on the drop that calls, a glow when everything went well
- vec2 w=uv*1.6;float far=length(w-dropP.xy);
- float ring=fract(uTime*.8);float call=p_beat*(.5*exp(-far*far*7.)+.75*(1.-ring)*smoothstep(.05,.0,abs(far-.3-ring*.5)));
+ vec2 w=uv*1.47;float far=length(w-dropP.xy);
+ float ring=fract(uTime*.8);float call=p_beat*(.5*exp(-far*far*7.)+.75*(1.-ring)*smoothstep(.05,.0,abs(far-.3-ring*.26)));
  float air=clamp(call,0.,1.)+p_glow*.3*exp(-pow(max(0.,length((w-anchor.xy)*vec2(1.,.95))-.95),2.)*7.);
  vec4 g=vec4(mix(cC,vec3(1.),.1)*air,air);return c+g*(1.-c.a);}
 `;
@@ -86,7 +86,7 @@ export const gota = defineCharacter({
     { name: 'mint', a: '#a8ffe9', b: '#0a93a8', c: '#ff9ecb', ink: '#ffffff', accent: '#067c8e', glow: '#9ff5e4', surface: { light: '#ecfaf9', dark: '#061719' } },
     { name: 'honey', a: '#ffe27a', b: '#f08a00', c: '#ff5e8a', ink: '#ffffff', accent: '#b86500', glow: '#ffdc82', surface: { light: '#fff8e6', dark: '#1b1204' } },
     { name: 'night', a: '#7d9bff', b: '#141a5e', c: '#ffcf5e', ink: '#ffffff', accent: '#3447c4', glow: '#8ea6ff', surface: { light: '#f0f2ff', dark: '#090b1f' } },
-    { name: 'pearl', a: '#f4f7ff', b: '#8fa3cf', c: '#ffb8a1', ink: '#ffffff', accent: '#5a6fa3', glow: '#e4ecff', surface: { light: '#f5f7fb', dark: '#10141d' } },
+    { name: 'pearl', a: '#e6ecfb', b: '#7f95c6', c: '#ffb8a1', ink: '#26365f', accent: '#5a6fa3', glow: '#e4ecff', surface: { light: '#f5f7fb', dark: '#10141d' } },
     { name: 'cherry', a: '#ff9a9a', b: '#b00032', c: '#6be8ff', ink: '#ffffff', accent: '#b3123f', glow: '#ff9c9c', surface: { light: '#fff0f1', dark: '#1c070c' } },
   ],
   traits: {
@@ -133,12 +133,12 @@ export const gota = defineCharacter({
     // Holds the drop up like a raised hand, looks at you and taps a foot.
     waiting: (t, { time }) => {
       const up = abs(sin(t * 2.6)) ** 0.7;
-      return { dx: 0.02, dy: 1.42 + up * 0.17, dz: 0.2, dr: 0.27, dk: 0.12, beat: 0.75 + 0.25 * sin(t * 5.2), handL: 1, upL: 1, handR: 1, upR: 1, wide: 0.45, lookY: 0.05, tilt: sin(t * 1.3) * 0.1, step: max(0, sin(t * 7)) * 0.8, squash: -0.1 * up };
+      return { dx: 0.02, dy: 1.32 + up * 0.17, dz: 0.2, dr: 0.27, dk: 0.12, beat: 0.75 + 0.25 * sin(t * 5.2), handL: 1, upL: 1, handR: 1, upR: 1, wide: 0.45, lookY: 0.05, tilt: sin(t * 1.3) * 0.1, step: max(0, sin(t * 7)) * 0.8, squash: -0.1 * up };
     },
     // Everything rejoins with a jump, then she glows.
     done: (t, { time }) => {
       const j = hop(t, 0.35, 0.55) + hop(t, 0.95, 0.35) * 0.35, land = exp(-max(0, t - 0.9) * 5) * (t > 0.9 ? 1 : 0);
-      return { joy: 1, y: j * 0.55, squash: -j * 0.5 + land * 0.5 * cos((t - 0.9) * 16) + sin(time * 1.7) * 0.05, glow: 0.55 + 0.45 * exp(-max(0, t - 0.6) * 1.2), handL: 1, handR: 1, upL: 0.9 + sin(t * 6) * 0.15 * exp(-t * 0.4), upR: 0.9 - sin(t * 6) * 0.15 * exp(-t * 0.4), dx: 0.35, dy: 1.02, dr: 0.27, dk: 0.75 };
+      return { joy: 1, y: j * 0.55, squash: -j * 0.5 + land * 0.5 * cos((t - 0.9) * 16) + sin(time * 1.7) * 0.05, glow: 0.55 + 0.45 * exp(-max(0, t - 0.6) * 1.2), handL: 1, handR: 1, upL: 0.35 + 0.55 * exp(-max(0, t - 2) * 0.9) + sin(t * 6) * 0.15 * exp(-t * 0.4), upR: 0.35 + 0.55 * exp(-max(0, t - 2) * 0.9) - sin(t * 6) * 0.15 * exp(-t * 0.4), dx: 0.35, dy: 1.02, dr: 0.27, dk: 0.75 };
     },
     // Melts. The drop slides off and lies next to her.
     failed: (t, { time }) => ({ melt: 0.85 + sin(time * 1.2) * 0.04, dim: 0.8, worry: 1, lookY: -0.5, nod: 0.12, dx: 1.42, dy: -1.02 + 0.02 * sin(time), dz: 0.3, dr: 0.17, dk: 0.12, open: 0.8, tilt: -0.03 }),
@@ -155,7 +155,7 @@ export const gota = defineCharacter({
     wave: { seconds: 1.7, pose: (k) => { const e = sin(k * PI) ** 0.5; return { handL: e, upL: e * (0.9 + sin(k * PI * 8) * 0.45), tilt: e * 0.13, joy: min(1, e * 1.4) }; } },
     celebrate: { seconds: 1.8, pose: (k) => { const e = sin(k * PI), j = abs(sin(k * PI * 3)) * e; return { y: j * 0.6, squash: -j * 0.4 + (1 - abs(sin(k * PI * 3))) * 0.3 * e, split: e, spin: k * 9, glow: e * 0.8, joy: min(1, e * 2), handL: e, handR: e, upL: e, upR: e }; } },
   },
-  still({ colors: { a, b, c }, traits: t, activity, feeling, tiny, uid }) {
+  still({ colors: { a, b, c, ink }, traits: t, activity, feeling, tiny, uid }) {
     const W = 31 * t.plump!, s = t.side!, fail = activity === 'failed', done = activity === 'done', wait = activity === 'waiting', work = activity === 'working', think = activity === 'thinking';
     const joy = done || feeling === 'happy', rest = feeling === 'sleepy', wide = feeling === 'surprised' || feeling === 'curious' || wait;
     const A = fail ? mix(a, '#8b93a5', 0.6) : a, B = fail ? mix(b, '#4c5365', 0.6) : b, C = fail ? mix(c, '#a7adba', 0.6) : c;
@@ -164,9 +164,9 @@ export const gota = defineCharacter({
     const dot = (cx: number, cy: number, r: number, f = C) => `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${f}"/>`;
     const D = 8.4 * t.drop! * (tiny ? 1.25 : 1), joined = !(fail || think || wait);
     const [dx, dy] = fail ? [x(s * 44), 85] : think ? [x(s * 20), 8] : wait ? [50, 7] : [x(s * 26), 23];
-    let out = `<defs><linearGradient id="${uid}a" x1=".6" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><radialGradient id="${uid}b" gradientUnits="userSpaceOnUse" cx="${dx}" cy="${dy}" r="34"><stop offset=".15" stop-color="${C}"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></radialGradient></defs>`;
+    let out = `<defs><linearGradient id="${uid}a" gradientUnits="userSpaceOnUse" x1="56" y1="${top}" x2="44" y2="90"><stop offset="0" stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><radialGradient id="${uid}b" gradientUnits="userSpaceOnUse" cx="${dx}" cy="${dy}" r="34"><stop offset=".15" stop-color="${C}"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></radialGradient></defs>`;
     if (done) out += `<circle cx="50" cy="54" r="46" fill="${C}" opacity=".28"/>`;
-    if (joined) out += `<path d="M${x(s * 12)} 26L${dx} ${dy}L${x(s * 28)} 44Z" fill="url(#${uid}a)" stroke="url(#${uid}a)" stroke-width="9" stroke-linejoin="round"/>`;
+    if (joined) { const neck = `M${x(s * 4)} ${top}Q${x(s * 15)} ${top} ${(dx - s * D * 0.72).toFixed(1)} ${(dy - D * 0.69).toFixed(1)}L${(dx + s * D * 0.86).toFixed(1)} ${(dy + D * 0.5).toFixed(1)}Q${x(s * W * 0.86)} ${dy + 16} ${x(s * W * 0.97)} 52L50 60Z`; out += `<path d="${neck}" fill="url(#${uid}a)"/><path d="${neck}" fill="url(#${uid}b)"/>`; }
     if (t.kind === 1 && !fail) out += dot(x(-s * 24), 25, D * 0.8);
     if (t.kind === 2) out += dot(x(-s * (W + 3)), 76, D * 0.75);
     if (done || wait) out += `<path d="M${x(-W + 4)} 54L${x(-W - 8)} 44M${x(W - 4)} 54L${x(W + 8)} 44" stroke="${B}" stroke-width="10" stroke-linecap="round"/>`;
@@ -179,11 +179,11 @@ export const gota = defineCharacter({
     const g = 100 * t.gap! * 0.32 + (tiny ? 2 : 0), ey = (fail ? 73 : 55) - (think ? 4 : 0), k = t.eyeSize! * (tiny ? 1.5 : 1), w = tiny ? 5 : 2.4;
     for (const e of [-1, 1]) {
       const cx = x(e * g + (think ? s * 3 : 0));
-      if (joy) out += `<path d="M${cx - 3.4 * k} ${ey + 1.5}q${3.4 * k} ${-5 * k} ${6.8 * k} 0" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
-      else if (rest) out += `<path d="M${cx - 3.4 * k} ${ey}q${3.4 * k} ${4.5 * k} ${6.8 * k} 0" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
-      else { const rx = (t.eye === 2 ? 2.8 : t.eye === 1 ? 2.4 : 1.9) * k * (wide ? 1.3 : 1), ry = (t.eye === 2 ? 2.8 : 4) * k * (work ? 0.6 : 1); out += `<rect x="${(cx - rx).toFixed(1)}" y="${(ey - ry).toFixed(1)}" width="${(rx * 2).toFixed(1)}" height="${(ry * 2).toFixed(1)}" rx="${rx.toFixed(1)}" fill="#fff"${fail || feeling === 'worried' ? ` transform="rotate(${e * 24} ${cx.toFixed(1)} ${ey})"` : ''}/>`; }
+      if (joy) out += `<path d="M${cx - 3.4 * k} ${ey + 1.5}q${3.4 * k} ${-5 * k} ${6.8 * k} 0" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round"/>`;
+      else if (rest) out += `<path d="M${cx - 3.4 * k} ${ey}q${3.4 * k} ${4.5 * k} ${6.8 * k} 0" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round"/>`;
+      else { const rx = (t.eye === 2 ? 2.8 : t.eye === 1 ? 2.4 : 1.9) * k * (wide ? 1.3 : 1), ry = (t.eye === 2 ? 2.8 : 4) * k * (work ? 0.6 : 1); out += `<rect x="${(cx - rx).toFixed(1)}" y="${(ey - ry).toFixed(1)}" width="${(rx * 2).toFixed(1)}" height="${(ry * 2).toFixed(1)}" rx="${rx.toFixed(1)}" fill="${ink}"${fail || feeling === 'worried' ? ` transform="rotate(${e * -24} ${cx.toFixed(1)} ${ey})"` : ''}/>`; }
     }
-    if ((activity === 'speaking' || feeling === 'surprised') && !tiny) out += `<ellipse cx="50" cy="${ey + 8}" rx="2.4" ry="3" fill="#fff"/>`;
+    if ((activity === 'speaking' || feeling === 'surprised') && !tiny) out += `<ellipse cx="50" cy="${ey + 8}" rx="2.4" ry="3" fill="${ink}"/>`;
     return out;
   },
 });
