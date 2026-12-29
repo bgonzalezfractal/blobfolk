@@ -28,6 +28,8 @@ export function AgentCharacter({ id, activity, size = 40 }) {
 | Revista | `tilde` |
 | Estudio | `pila` |
 
+`nube` and `pliego` have no theme of their own: use them wherever they fit.
+
 **Security policy.** The current header needs no change: no `eval`, no workers, no network, no fonts. If a `style-src` without `'unsafe-inline'` is added one day, the `style` attributes in the server HTML would be ignored until the page wakes up, so give the wrapper its size with a class.
 
 **Reduced motion.** The library follows the system setting. For the member's own setting (`data-motion="reduce"`), pass `motion="still"`.

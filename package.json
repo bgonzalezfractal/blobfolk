@@ -51,6 +51,14 @@
     "./pila": {
       "types": "./dist/characters/pila.d.ts",
       "default": "./dist/characters/pila.js"
+    },
+    "./nube": {
+      "types": "./dist/characters/nube.d.ts",
+      "default": "./dist/characters/nube.js"
+    },
+    "./pliego": {
+      "types": "./dist/characters/pliego.d.ts",
+      "default": "./dist/characters/pliego.js"
     }
   },
   "bin": {

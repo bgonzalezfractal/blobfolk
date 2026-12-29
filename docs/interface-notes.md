@@ -17,5 +17,7 @@ What makes each character look at home. A starting point for the theme work in C
 | **Chispa** | near black, or white with thin lines | flat | 4 to 6 px | dense, on a grid | short steps, no springs |
 | **Tilde** | warm paper, never pure white | none: rules and ink, no shadows | 0 | wide margins, big serif titles | on or off, stepped |
 | **Pila** | neutral grey, one shade apart from the card | one soft shadow from the upper left | 8 to 12 px | even, exact alignment | 200 ms, crisp, stops dead |
+| **Nube** | a clear sky tint, never pure white | open and bright, no boxes near it | round | lots of empty space, it floats | slow drifts, things fade in |
+| **Pliego** | a plain desk colour that contrasts with its paper | one hard-edged light, small shadow | 2 to 6 px, or a cut corner | tidy, like sheets on a table | short folds and slides, under 200 ms |
 
 **What feels old in the current themes next to them:** thin borders around everything, many small grey labels, and pictures as decoration at the top of each page. One character on a colour field can take the place of the header picture.

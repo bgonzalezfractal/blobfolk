@@ -2,7 +2,7 @@
 
 **Living characters for AI agents, drawn in code.** Give an agent a body that breathes, looks at things and shows what it is doing. The same name always gives the same unique character. One small shader each, no dependencies, no images.
 
-![Ronda, Gota, Chispa, Tilde and Pila](docs/characters.jpg)
+![Ronda, Gota, Chispa, Tilde, Pila, Nube and Pliego](docs/characters.jpg)
 
 > In development. Not published on npm yet.
 
@@ -37,7 +37,7 @@ agent.gesture('celebrate')
 
 | | |
 |---|---|
-| Characters | `ronda` plush, `gota` glass, `chispa` light, `tilde` ink, `pila` ceramic. Only the ones you use are downloaded |
+| Characters | `ronda` plush, `gota` glass, `chispa` light, `tilde` ink, `pila` ceramic, `nube` weather, `pliego` folded paper. Only the ones you use are downloaded |
 | `activity` | idle, listening, thinking, speaking, working, waiting, done, failed |
 | `feeling` | neutral, happy, curious, worried, surprised, sleepy |
 | `gesture()` | nod, wave, celebrate |

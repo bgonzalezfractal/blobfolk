@@ -9,7 +9,7 @@ import { chatActivity, expressTool, toActivity } from '../dist/agents.js';
 import { Character } from '../dist/react.js';
 import '../dist/element.js';
 
-const ids = ['ronda', 'gota', 'chispa', 'tilde', 'pila'];
+const ids = ['ronda', 'gota', 'chispa', 'tilde', 'pila', 'nube', 'pliego'];
 const defs = await Promise.all(ids.map((id) => B.loadCharacter(id)));
 
 test('the same name gives the same character, other names give others', () => {

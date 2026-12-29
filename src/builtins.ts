@@ -6,3 +6,5 @@ registerLazy('gota', () => import('./characters/gota'));
 registerLazy('chispa', () => import('./characters/chispa'));
 registerLazy('tilde', () => import('./characters/tilde'));
 registerLazy('pila', () => import('./characters/pila'));
+registerLazy('nube', () => import('./characters/nube'));
+registerLazy('pliego', () => import('./characters/pliego'));

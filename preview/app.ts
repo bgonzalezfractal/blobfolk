@@ -3,7 +3,7 @@ import css from './style';
 import { THEMES } from './themes';
 export * from '../src/index';
 
-const BUILT_IN = ['ronda', 'gota', 'chispa', 'tilde', 'pila'];
+const BUILT_IN = ['ronda', 'gota', 'chispa', 'tilde', 'pila', 'nube', 'pliego'];
 type Child = Node | string | null | undefined | false;
 const h = (tag: string, props: Record<string, unknown> = {}, ...children: Child[]): HTMLElement => {
   const e = document.createElement(tag);
@@ -125,15 +125,16 @@ const STEPS: { activity: Activity; feeling?: Feeling; text?: string; wait: numbe
 const LINES: Record<Activity, string> = { idle: 'Ready when you are.', listening: 'Listening…', thinking: 'Looking at the calendar and the member list.', working: 'Preparing 42 invitations.', waiting: 'Send the invitation to 42 people?', speaking: 'Everyone has the date, the address and what to bring.', done: 'Sent. 42 invitations are on their way.', failed: 'The mail server did not answer. Nothing was sent.' };
 
 function conversation(defs: CharacterDefinition[], official: boolean): HTMLElement {
-  const cards = THEMES.filter((t) => !official || defs.some((d) => d.id === t.character)).slice(0, official ? 5 : 2).map((t) => {
-    const d = official ? defs.find((x) => x.id === t.character)! : defs[0]!, { el, c } = seat({ is: d, activity: 'idle' });
+  const cards = THEMES.slice(0, official ? 5 : 2).map((t) => {
+    const d = (official && defs.find((x) => x.id === t.character)) || defs[0]!, name = h('b', {}, d.name), { el, c } = seat({ is: d, activity: 'idle' });
     const line = h('p', { class: 'line', 'aria-live': 'off' }), yes = h('button', { class: 'yes', onclick: () => go(4) }, 'Send'), no = h('button', { class: 'no', onclick: () => refuse() }, 'Not now'), ask = h('div', { class: 'ask' }, yes, no);
-    return { c, line, ask, el: h('article', { class: `theme ${t.id}`, style: t.css }, h('span', { class: 'tag' }, t.name), h('p', { class: 'mine' }, 'Invite everyone to Saturday’s workshop'), h('div', { class: 'agent' }, el, h('div', { class: 'say' }, h('b', {}, d.name), line, ask))) };
+    return { c, line, ask, name, d, el: h('article', { class: `theme ${t.id}`, style: t.css }, h('span', { class: 'tag' }, t.name), h('p', { class: 'mine' }, 'Invite everyone to Saturday’s workshop'), h('div', { class: 'agent' }, el, h('div', { class: 'say' }, name, line, ask))) };
   });
   let timer = 0;
+  const recast = () => cards.forEach((k) => { k.d = defs[(defs.indexOf(k.d) + 1) % defs.length]!; k.name.textContent = k.d.name; k.c.update({ is: k.d }); });
   const show = (a: Activity, f: Feeling = 'neutral') => cards.forEach((k) => { k.c.update({ activity: a, feeling: f }); k.line.textContent = LINES[a]; k.ask.hidden = a !== 'waiting'; });
   function go(i: number) { clearTimeout(timer); const s = STEPS[i % STEPS.length]!; show(s.activity, s.feeling); if (s.wait) timer = window.setTimeout(() => go(i + 1), s.wait); }
   function refuse() { clearTimeout(timer); show('idle'); cards.forEach((k) => { k.line.textContent = 'All right, I kept it as a draft.'; k.c.gesture('nod'); }); timer = window.setTimeout(() => go(0), 4000); }
   go(0);
-  return h('div', {}, h('div', { class: 'themes' }, ...cards.map((k) => k.el)), h('div', { class: 'choices' }, h('button', { onclick: () => go(0) }, 'Start again'), h('button', { onclick: () => { clearTimeout(timer); show('failed'); } }, 'Make it fail')));
+  return h('div', {}, h('div', { class: 'themes' }, ...cards.map((k) => k.el)), h('div', { class: 'choices' }, h('button', { onclick: () => go(0) }, 'Start again'), official && h('button', { onclick: () => recast() }, 'Change who is where'), h('button', { onclick: () => { clearTimeout(timer); show('failed'); } }, 'Make it fail')));
 }
