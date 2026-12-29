@@ -3,14 +3,14 @@ import { FEELINGS, GESTURES } from './types';
 
 // Words that chat libraries, agents and protocols use for a status, grouped by what the person should see.
 const WORDS: Record<Activity, string> = {
-  idle: 'idle ready cancelled canceled aborted stopped',
+  idle: 'idle ready output-denied cancelled canceled aborted stopped',
   listening: 'listening recording user-speaking input-streaming-user',
   thinking: 'thinking submitted reasoning queued pending in_progress loading',
   speaking: 'speaking streaming responding writing talking',
   working: 'working running executing tool-call tool_use requires_tool input-streaming input-available call partial-call approval-responded',
   waiting: 'waiting input_required input-required approval-requested requires-action requires_action needs_approval blocked',
   done: 'done complete completed success succeeded finished output-available result',
-  failed: 'failed error output-error output-denied incomplete timeout rejected',
+  failed: 'failed error output-error incomplete timeout rejected',
 };
 const MAP = new Map(Object.entries(WORDS).flatMap(([a, words]) => words.split(' ').map((w) => [w, a as Activity])));
 
