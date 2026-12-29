@@ -1,3 +1,4 @@
+'use client';
 import './builtins';
 import { createElement, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { getCharacter, loadCharacter } from './define';

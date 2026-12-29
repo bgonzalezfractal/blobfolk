@@ -1,6 +1,6 @@
 {
   "name": "blobfolk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Living characters for AI agents, drawn in code. One small shader each, no dependencies.",
   "type": "module",
@@ -86,7 +86,8 @@
     "samples": "node tools/build.mjs --fast && node bin/blobfolk.mjs preview",
     "sheet": "node tools/sheet.mjs",
     "check": "tsc --noEmit -p .",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "release": "node tools/release.mjs"
   },
   "peerDependencies": {
     "react": ">=18"
@@ -98,5 +99,9 @@
   },
   "engines": {
     "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bgonzalezfractal/blobfolk.git"
   }
 }
