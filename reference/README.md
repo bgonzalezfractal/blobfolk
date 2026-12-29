@@ -4,6 +4,7 @@ Hand-made prototypes and context. Nothing here is library code yet. No image gen
 
 | Folder | What it is |
 |---|---|
+| `characters-sheet.jpg`, `themes-sheet.jpg` | Everything below at a glance. Start here |
 | `gota/index.html` | Gota, glass. One fragment shader (raymarched SDF), no dependencies. Open it directly in a browser |
 | `ronda-light/index.html` | Ronda, plush, the version to build on. One fragment shader, fur from a small generated texture |
 | `ronda-mesh/` | Ronda, Brote and Toldo with three.js shell fur. Best fur quality, too heavy to run live. Use it as the visual target. Build: `npx esbuild main.js --bundle --outfile=bundle.js` with `three@0.180` |
