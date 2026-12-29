@@ -7,7 +7,7 @@ const shader = `
 vec3 dropP;float gScale;
 // where the companions are: drop, second ear, three working drops
 vec3 orb(float i){float a=p_spin+i*2.0944;return vec3(cos(a)*1.32,.12+sin(a*2.+i)*.12+sin(a)*.42,sin(a)*.75+.1);}
-vec3 toBody(vec3 p){p.xy-=vec2(p_x,p_y);p.y+=1.15;p.xy*=bfRot(p_tilt);float s=p_squash*.22+p_melt*.42;p.y/=1.-s;p.xz/=1.+s*.55;p.y-=1.15;p.xz*=bfRot(-p_turn);p.yz*=bfRot(-p_nod*.6);return p;}
+vec3 toBody(vec3 p){p.xy-=vec2(p_x,p_y);p.y+=1.15;p.xy*=bfRot(p_tilt);float s=p_squash*.22+p_melt*.42;p.y/=1.-s;p.xz/=1.+s*.55;p.y-=1.15;p.xz*=bfRot(p_turn);p.yz*=bfRot(-p_nod*.6);return p;}
 float map(vec3 q){vec3 p=toBody(q);
  float w=.012*sin(p.x*5.+uTime*2.1)*sin(p.y*4.-uTime*1.7)+p_wob*.05*sin(p.y*7.-uTime*13.)*sin(p.x*3.+1.);
  vec3 r=vec3(t_plump,.9,.84);
