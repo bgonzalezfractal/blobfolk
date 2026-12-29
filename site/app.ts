@@ -7,6 +7,8 @@ const one = <T extends HTMLElement>(q: string, from: ParentNode = document) => f
 const handles = new WeakMap<Element, CharacterHandle>();
 const NAMES = ['invoices', 'night-watch', 'translator', 'librarian', 'recipes', 'archivist', 'mentor', 'proofreader', 'budget', 'tutor', 'curator', 'lighthouse', 'bakery', 'harbour'];
 
+const anyName = () => `${NAMES[Math.floor(Math.random() * NAMES.length)]}-${Math.floor(Math.random() * 90 + 10)}`;
+
 /** Every `.c` is one character, described by its data attributes. */
 function wake(el: HTMLElement): CharacterHandle {
   const { is, seed, preset, activity, feeling } = el.dataset;
@@ -37,7 +39,7 @@ function stage(root: HTMLElement) {
     const b = (e.target as Element).closest<HTMLButtonElement>('button[data-set],button[data-gesture],button[data-random]');
     if (!b) return;
     if (b.dataset.gesture) { actor.gesture(b.dataset.gesture as Gesture); return; }
-    if (b.hasAttribute('data-random')) { now.seed = `${NAMES[Math.floor(Math.random() * NAMES.length)]}-${Math.floor(Math.random() * 90 + 10)}`; now.preset = ''; if (input) input.value = now.seed; press(one('[data-presets]', root), null); sync(); return; }
+    if (b.hasAttribute('data-random')) { now.seed = anyName(); now.preset = ''; if (input) input.value = now.seed; press(one('[data-presets]', root), null); sync(); return; }
     const key = b.dataset.set as keyof typeof now, again = key === 'preset' && now.preset === b.dataset.v;
     now[key] = again ? '' : b.dataset.v!;
     press(b.parentElement, again ? null : b);
@@ -55,7 +57,9 @@ all('[data-stage]').forEach(stage);
 
 // One name for everybody (home), one activity for everybody (gallery)
 const name = one<HTMLInputElement>('#name');
-name?.addEventListener('input', () => all('.names .c').forEach((el) => handles.get(el)!.update({ seed: name.value || undefined })));
+const rename = () => all('.names .c').forEach((el) => handles.get(el)!.update({ seed: name!.value || undefined }));
+name?.addEventListener('input', rename);
+one('#surprise')?.addEventListener('click', () => { name!.value = anyName(); rename(); });
 all('[data-everyone]').forEach((b) => b.addEventListener('click', () => { press(b.parentElement, b); all('.grid .c').forEach((el) => handles.get(el)!.update({ activity: b.dataset.everyone as Activity })); }));
 all('.card').forEach((card) => { const c = one('.c', card); if (c) card.addEventListener('pointerenter', () => handles.get(c)!.gesture('wave')); });
 all('[data-play]').forEach((b) => b.addEventListener('click', () => (one('#player') as unknown as { gesture(n: Gesture): void }).gesture(b.dataset.play as Gesture)));
