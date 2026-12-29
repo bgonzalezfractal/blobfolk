@@ -4,7 +4,9 @@
 
 ![Ronda, Gota, Chispa, Tilde, Pila, Nube and Pliego](docs/characters.jpg)
 
-> In development. Not published on npm yet.
+> In development. Not on npm yet. Install it from GitHub:
+>
+> `npm install github:bgonzalezfractal/blobfolk#v0.1.1`
 
 ## See them
 
@@ -69,3 +71,7 @@ A character runs shader code on the GPU of whoever visits. Only install characte
 - No `eval`, workers or network requests.
 
 Ideas about separating feeling from activity come from [visi](https://github.com/joshkim456/visi). No code is shared.
+
+## License
+
+[MIT](LICENSE)

@@ -3,12 +3,12 @@
 1. Install the tagged version from GitHub, in the package that draws agents:
 
 ```sh
-pnpm --filter @cos/ui add "github:bgonzalezfractal/blobfolk#v0.1.0"
+pnpm --filter @cos/ui add "github:bgonzalezfractal/blobfolk#v0.1.1"
 ```
 
 It comes already built: no build step, no other packages.
 
-2. **Access.** While the repository is private, this works only on computers signed in to a GitHub account that can read it. The CI and the Docker image of Community OS would fail to install it. Making the repository public, or publishing to npm, solves that.
+2. The repository is public, so the CI and the Docker image can install it without any key.
 
 3. Make a client component. Importing the character file is what lets the server draw the still.
 
