@@ -1,6 +1,6 @@
 # Making a character
 
-A character is one file: a shader, some numbers and an SVG. `src/characters/gota.ts` is the worked example. Read `src/types.ts` for the contract and `src/glsl.ts` for the helpers.
+A character is one file: a shader, some numbers and an SVG. `src/characters/gota.ts` is a worked example. Read `src/types.ts` for the contract and `src/glsl.ts` for the helpers.
 
 | You write | The core does |
 |---|---|
@@ -45,17 +45,14 @@ Different palettes (8 or more), proportions, eyes and at least one trait that ch
 
 ## Look at it
 
+```sh
+npx blobfolk check <name>.ts                        # automatic checks, and pictures of states, feelings, seeds, presets and sizes
+npx blobfolk check <name>.ts motion:thinking gaze   # only these views
+npx blobfolk check <name>.ts states --cell 420      # closer
 ```
-node tools/sheet.mjs <id> states --bg "#ffffff,#0b1020"   # every activity, live and still
-node tools/sheet.mjs <id> feelings
-node tools/sheet.mjs <id> seeds:40 --bg "#ffffff,#0b1020"
-node tools/sheet.mjs <id> seeds:40:still
-node tools/sheet.mjs <id> presets
-node tools/sheet.mjs <id> sizes --bg "#ffffff,#0b1020"
-node tools/sheet.mjs <id> motion:thinking                 # frames over time
-node tools/sheet.mjs <id> change:working:done             # the transition
-node tools/sheet.mjs <id> gaze
-node tools/sheet.mjs <id> time                            # GPU cost. Aim for under 5 ms at 480 px
-```
+
+Views: `states` `states:live` `silhouette` `feelings` `gestures` `presets` `sizes` `gaze` `seeds:40` `seeds:40:still` `motion:<state>` `change:<state>:<state>`.
+
+Working with a coding agent? The skill `create-blobfolk-character` takes it through all of this.
 
 A shader runs on the GPU of whoever visits the page. Only install characters you trust.

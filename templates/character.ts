@@ -44,8 +44,8 @@ vec4 character(vec2 uv){
     { name: 'moss', a: '#b8d27a', b: '#5d8033', c: '#f6fadc', ink: '#1a2610', accent: '#4c6b28', glow: '#d5ea9c', surface: { light: '#f5f9ea', dark: '#12180a' } },
   ],
   // What changes from one individual to the next.
-  traits: { width: { range: [0.46, 0.72] }, ear: { range: [0.7, 1.2] } },
-  presets: { tall: { palette: 'plum', traits: { width: 0.46, ear: 1.2 } }, round: { palette: 'pond', traits: { width: 0.72, ear: 0.7 } } },
+  traits: { width: { range: [0.46, 0.72] }, ear: { range: [0.7, 1.1] } },
+  presets: { tall: { palette: 'plum', traits: { width: 0.46, ear: 1.1 } }, round: { palette: 'pond', traits: { width: 0.72, ear: 0.7 } } },
 
   // One function per state. `t` is the seconds since it began. Shared channels are listed in CHANNELS.
   activities: {
@@ -55,7 +55,7 @@ vec4 character(vec2 uv){
     speaking: (_t, { voice }) => ({ mouth: voice, squash: -voice * 0.3 }),
     working: (t) => ({ dots: 1, orbit: t * 4, lookY: -0.6, open: 0.6, squash: sin(t * 8) * 0.25 }),
     waiting: (t) => ({ call: 0.8 + 0.2 * sin(t * 6), y: abs(sin(t * 3.4)) * 0.12, wide: 0.6, ears: 0.8 }),
-    done: (t) => ({ joy: 1, y: t < 0.6 ? sin((t / 0.6) * PI) * 0.35 : 0, squash: t > 0.6 ? exp(-(t - 0.6) * 5) * 0.8 : -0.4, ears: 1 }),
+    done: (t) => ({ joy: 1, y: t < 0.6 ? sin((t / 0.6) * PI) * 0.25 : 0, squash: t > 0.6 ? exp(-(t - 0.6) * 5) * 0.8 : -0.4, ears: 1 }),
     failed: () => ({ dim: 1, worry: 1, squash: 1.3, ears: -1.4, lookY: -0.6 }),
   },
   // Added on top of the activity.
@@ -80,6 +80,6 @@ vec4 character(vec2 uv){
     const ear = (s: number) => `<path d="M${50 + s * 15} 50L${50 + s * 18} ${top}" stroke="${a}" stroke-width="13" stroke-linecap="round"/>`;
     const eye = (x: number) => (joy || shut ? `<path d="M${x - 4} ${joy ? 56 : 53}q4 ${joy ? -6 : 6} 8 0" fill="none" stroke="${ink}" stroke-width="${tiny ? 4 : 2.4}" stroke-linecap="round"/>` : `<ellipse cx="${x}" cy="${activity === 'thinking' ? 50 : 54}" rx="${r * 0.8}" ry="${activity === 'working' ? r * 0.6 : r * 1.2}" fill="${ink}"/>`);
     const extra = activity === 'waiting' ? `<circle cx="50" cy="6" r="6" fill="${b}"/>` : activity === 'working' ? `<g fill="${b}"><circle cx="8" cy="50" r="4"/><circle cx="92" cy="60" r="4"/></g>` : '';
-    return `<g${activity === 'failed' ? ' opacity=".55" transform="translate(0 22) scale(1 .76)"' : ''}>${ear(-1)}${ear(1)}<ellipse cx="50" cy="60" rx="${w}" ry="29" fill="${a}"/><ellipse cx="50" cy="71" rx="17" ry="13" fill="${c}"/>${eye(39.5)}${eye(60.5)}</g>${extra}`;
+    return `<g${activity === 'failed' ? ' opacity=".55" transform="translate(0 22) scale(1 .76)"' : activity === 'listening' ? ' transform="rotate(9 50 88)"' : ''}>${ear(-1)}${ear(1)}<ellipse cx="50" cy="60" rx="${w}" ry="29" fill="${a}"/><ellipse cx="50" cy="71" rx="17" ry="13" fill="${c}"/>${eye(39.5)}${eye(60.5)}${activity === 'speaking' ? `<ellipse cx="50" cy="64" rx="3" ry="3.6" fill="${ink}"/>` : ''}</g>${extra}`;
   },
 });

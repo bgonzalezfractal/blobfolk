@@ -1,4 +1,4 @@
-import"../chunks/VYNFVM6C.js";import{d as Ee,i as qe,k as O}from"../chunks/TXJNNRTP.js";import"../chunks/PJ5KQHDG.js";var Qe=`
+import"../chunks/VYNFVM6C.js";import{d as Ee,i as qe,k as O}from"../chunks/ACZTYUNL.js";import"../chunks/PJ5KQHDG.js";var Qe=`
 const float VIEW=1.78;const vec3 FOOT=vec3(0,-1.42,0);
 // what map() found: point and centre in the fur's own chart, fur length, and which part it is
 vec3 gQ,gC;float gR,gL,gW;int gM;

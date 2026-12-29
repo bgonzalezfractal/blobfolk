@@ -1,4 +1,4 @@
-import"../chunks/VYNFVM6C.js";import{d as ye,i as Pe,k as G}from"../chunks/TXJNNRTP.js";import"../chunks/PJ5KQHDG.js";var Ge=`
+import"../chunks/VYNFVM6C.js";import{d as ye,i as Pe,k as G}from"../chunks/ACZTYUNL.js";import"../chunks/PJ5KQHDG.js";var Ge=`
 const vec3 PAPER=vec3(.988,.957,.898);
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 void over(inout vec4 c,vec3 k,float a){c=vec4(k*a,a)+c*(1.-a);}
