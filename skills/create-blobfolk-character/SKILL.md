@@ -63,12 +63,12 @@ Run `npx blobfolk new <name>` (lowercase letters). It makes `<name>.ts`, complet
 
 Work in this order and look after each step:
 
-1. The silhouette, one flat colour. Is it somebody already?
+1. The silhouette: `npx blobfolk check <name>.ts silhouette` shows it in plain black, in every state. Is it somebody already?
 2. The material: light, edges, texture.
 3. The face, small and simple.
 
 ```sh
-npx blobfolk check <name>.ts states --cell 420 --bg "#ffffff"
+npx blobfolk check <name>.ts states:live --cell 420 --bg "#ffffff"
 ```
 
 It writes a picture in `character-check/` and prints its path. Open it with your image reader. Never judge a shader from its code.
@@ -98,7 +98,7 @@ Then open **every** picture and go through [references/review.md](references/rev
 ## 9. Deliver
 
 - Show it live with `npx blobfolk preview <name>.ts`, or make one file to open or send with `npx blobfolk export <name>.ts`.
-- Show how to use it: import the file once, then `<Character is="<name>" seed="any name" activity="thinking" size={96} />` from `blobfolk/react`, or `<blob-folk character="<name>">` with `blobfolk/element`.
+- Show how to use it: import the file once, then `<Character is="<name>" seed="any name" activity="thinking" size={96} />` from `blobfolk/react`, or `<blob-folk character="<name>">` with `blobfolk/element`. `seed` gives each agent its own look; `preset="<one of yours>"` fixes one. For a single mascot, use a preset.
 - Say what you are not happy with and what you did not test, with the measured GPU time.
 - Delete `character-directions.html`, its picture and `character-check/`, which you made, unless they want them.
 

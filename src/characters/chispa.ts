@@ -285,7 +285,7 @@ export const chispa = defineCharacter({
     nod: { seconds: 0.9, pose: (k) => { const e = (floor(k * 4) % 2 ? 0 : 1) * snap((k * 4) % 1 / 0.4) * (k < 0.99 ? 1 : 0) + (floor(k * 4) % 2 ? 1 - snap((k * 4) % 1 / 0.4) : 0); return { nod: e * 0.45, y: -e * 0.05, lookY: -e * 0.35 }; } },
     // The ring shrinks into a little hand at her side and tips left and right.
     wave: { seconds: 1.8, pose: (k) => { const e = snap(k / 0.15) * (1 - snap((k - 0.82) / 0.18)); return { rr: -0.67 * e, rx: 0.93 * e, ry: 0.78 * e, rk: 0.26 * e, roll: e * (0.1 + 0.5 * flip(k * 1.8, 0.24)), tilt: -e * 0.06, joy: e, glow: e * 0.25 }; } },
-    celebrate: { seconds: 1.9, pose: (k) => { const e = snap(k / 0.12) * (1 - snap((k - 0.8) / 0.2)), j = abs(sin(k * PI * 3)) * e; return { y: j * 0.22, squash: -j * 0.5, rings: e, ra: k * 14, sweep: e, sweepAt: (k * 3) % 1.2, glow: e * 0.7, full: e * 0.5, joy: e }; } },
+    celebrate: { seconds: 1.9, pose: (k) => { const e = snap(k / 0.12) * (1 - snap((k - 0.8) / 0.2)), j = abs(sin(k * PI * 3)) * e; return { y: e * 0.05 + j * 0.08, squash: -j * 0.2, rings: e, ra: k * 14, sweep: e, sweepAt: (k * 3) % 1.2, glow: e * 0.7, full: e * 0.5, joy: e }; } },
   },
   still({ colors: { a, b, c, ink }, traits: t, activity, feeling, tiny, uid }) {
     const is = (s: string) => activity === s, fail = is('failed'), done = is('done'), wait = is('waiting'), work = is('working'), think = is('thinking'), listen = is('listening');

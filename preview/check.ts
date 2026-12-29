@@ -22,7 +22,7 @@ export function sheet(def: CharacterDefinition, view: string, o: { bg?: string[]
   const shot = (text: string, bg: string, look: Look, o: Shot = {}, size = cell) => { const a = new Actor(def, look); a.activity = o.activity ?? 'idle'; a.feeling = o.feeling ?? 'neutral'; a.voice = o.voice ?? null; const f = o.t === undefined && !o.gesture ? (o.goal ? a.at(1, o.goal) : a.poster()) : a.at(o.t ?? 1, o.goal, o.gesture); draw(box(text, bg, size), look, f, size); };
   const still = (text: string, bg: string, look: Look, o: { activity?: Activity; feeling?: Feeling }, size: number, px: number) => { const h = box(text, bg, size); h.innerHTML = `<div style="width:${px}px;height:${px}px">${stillFrom(def, look, lookColors(look), { ...o, size: px })}</div>`; };
   const [kind, x = '', y = ''] = view.split(':'), first = bgs[0]!;
-  if (kind === 'states') for (const bg of bgs) { for (const a of T.ACTIVITIES) shot(a, bg, base, { activity: a }); for (const a of T.ACTIVITIES) still(`${a} (still)`, bg, base, { activity: a }, cell, cell * 0.77); }
+  if (kind === 'states') for (const bg of bgs) { for (const a of T.ACTIVITIES) shot(a, bg, base, { activity: a }); if (x !== 'live') for (const a of T.ACTIVITIES) still(`${a} (still)`, bg, base, { activity: a }, cell, cell * 0.77); }
   if (kind === 'feelings') for (const bg of bgs) { for (const f of T.FEELINGS) shot(f, bg, base, { feeling: f }); for (const f of T.FEELINGS) still(`${f} (still)`, bg, base, { feeling: f }, cell, cell * 0.77); }
   if (kind === 'gestures') for (const g of T.GESTURES) for (let i = 1; i < 7; i++) shot(`${g} ${i}/7`, first, base, { gesture: { name: g, k: i / 7 } });
   if (kind === 'presets') { shot('default', first, createLook(def)); for (const p of Object.keys(def.presets ?? {})) shot(p, first, createLook(def, { preset: p })); for (const p of Object.keys(def.presets ?? {})) { const l = createLook(def, { preset: p }); still(p, first, l, {}, cell, cell * 0.77); } }
@@ -31,6 +31,7 @@ export function sheet(def: CharacterDefinition, view: string, o: { bg?: string[]
   if (kind === 'gaze') for (const [gx, gy] of [[-0.9, 0], [0.9, 0], [0, 0.9], [0, -0.9], [0.7, 0.7], [0, 0]] as const) shot(`look ${gx},${gy}`, first, base, { goal: { x: gx, y: gy } });
   if (kind === 'motion') for (let i = 0; i < 18; i++) (T.GESTURES as readonly string[]).includes(x) ? shot(`${i}/17`, first, base, { gesture: { name: x as Gesture, k: i / 17 } }) : shot(`${(i * 0.2).toFixed(1)} s`, first, base, { activity: x as Activity, t: i * 0.2 });
   if (kind === 'change') { const a = new Actor(def, base); a.set(x as Activity, 'neutral'); for (let i = 0; i < 120; i++) a.step(1 / 60, { x: 0, y: 0 }); a.set(y as Activity, 'neutral'); for (let i = 0; i < 18; i++) { const f = a.step(1 / 60, { x: 0, y: 0 }); draw(box(`${(i * 0.083).toFixed(2)} s`, first, cell), base, f, cell); for (let j = 0; j < 4; j++) a.step(1 / 60, { x: 0, y: 0 }); } }
+  if (kind === 'silhouette') { for (const a of T.ACTIVITIES) shot(a, first, base, { activity: a }); for (let i = 0; i < 16; i++) shot(`agent-${i}`, first, createLook(def, { seed: `agent-${i}` })); for (const c of r.querySelectorAll('canvas')) c.style.filter = 'brightness(0)'; }
   if (!r.children.length) throw new Error(`There is no view "${view}"`);
 }
 
@@ -44,18 +45,20 @@ export function audit(def: CharacterDefinition): Report {
   const paint = (look: Look, frame: Frame) => { engine.render([{ def, look, colors: lookColors(look), frame, pixels, target }]); return target.getImageData(0, 0, pixels, pixels).data; };
   const pose = (look: Look, activity: Activity, feeling: Feeling, t?: number) => { const a = new Actor(def, look); a.activity = activity; a.feeling = feeling; return t === undefined ? a.poster() : a.at(t); };
   const differ = (a: Uint8ClampedArray, b: Uint8ClampedArray) => { let s = 0, n = 0; for (let i = 0; i < a.length; i += 4) { if (a[i + 3]! + b[i + 3]! < 20) continue; n++; s += (Math.abs(a[i]! - b[i]!) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!) + Math.abs(a[i + 3]! - b[i + 3]!)) / 4; } return n ? s / n : 0; };
-  const some = (list: Set<string>) => [...list].slice(0, 5).join(', ') + (list.size > 5 ? ` and ${list.size - 5} more` : '');
+  const some = (list: Set<string>) => [...list].slice(0, 8).join('; ') + (list.size > 8 ? `; and ${list.size - 8} more` : '');
 
   // Nothing cut by the edge of the stage, nothing empty, no broken numbers
   const cut = new Set<string>(), empty = new Set<string>(), broken = new Set<string>();
   const looks = [createLook(def), ...Object.keys(def.presets ?? {}).map((preset) => createLook(def, { preset })), ...Array.from({ length: 24 }, (_, i) => createLook(def, { seed: `agent-${i}` }))];
+  const touches = (d: Uint8ClampedArray) => { const on = (x: number, y: number) => (d[(y * pixels + x) * 4 + 3]! > 60 ? 1 : 0), n = { left: 0, right: 0, top: 0, bottom: 0 }; for (let i = 0; i < pixels; i++) { n.left += on(0, i); n.right += on(pixels - 1, i); n.top += on(i, 0); n.bottom += on(i, pixels - 1); } return Object.entries(n).filter(([, v]) => v > 1).map(([k]) => k).join(' and '); };
+  looks.slice(0, 12).forEach((look) => { for (const name of T.GESTURES) for (const k of [0.15, 0.3, 0.5, 0.7, 0.85]) { const side = touches(paint(look, new Actor(def, look).at(1, { x: 0, y: 0 }, { name, k }))); if (side) cut.add(`gesture ${name} (${look.seed}) at ${k}, ${side}`); } });
   looks.forEach((look, n) => {
     for (const activity of T.ACTIVITIES) for (const t of n < 8 ? [0.4, 1, 2.2, 4] : [1.3]) {
       const frame = pose(look, activity, 'neutral', t), where = `${activity} (${look.seed})`;
       if (!frame.params.every(Number.isFinite)) { broken.add(where); continue; }
-      const d = paint(look, frame); let edge = 0, area = 0;
-      for (let y = 0; y < pixels; y++) for (let x = 0; x < pixels; x++) { const a = d[(y * pixels + x) * 4 + 3]!; if (a > 40) area++; if (a > 60 && (x === 0 || y === 0 || x === pixels - 1 || y === pixels - 1)) edge++; }
-      if (edge > 1) cut.add(where); if (area < pixels * pixels * 0.03) empty.add(where);
+      const d = paint(look, frame), side = touches(d); let area = 0;
+      for (let y = 0; y < pixels; y++) for (let x = 0; x < pixels; x++) if (d[(y * pixels + x) * 4 + 3]! > 40) area++;
+      if (side) cut.add(`${where} at ${t} s, ${side}`); if (area < pixels * pixels * 0.03) empty.add(where);
     }
   });
   for (let i = 0; i < 200; i++) { const look = createLook(def, { seed: `n${i}` }); for (const activity of T.ACTIVITIES) for (const feeling of T.FEELINGS) if (![0, 0.5, 30].every((t) => pose(look, activity, feeling, t).params.every(Number.isFinite))) broken.add(`${activity} + ${feeling} (n${i})`); }
@@ -95,7 +98,7 @@ export function audit(def: CharacterDefinition): Report {
   // Cost. Reading a pixel makes the GPU finish
   const gl = (engine as unknown as { gl: WebGL2RenderingContext }).gl, one = new Uint8Array(4), big = document.createElement('canvas').getContext('2d')!;
   const cost = (activity: Activity) => { const a = new Actor(def, base); a.activity = activity; const run = (i: number) => { engine.render([{ def, look: base, colors: lookColors(base), frame: a.at(1 + i * 0.02), pixels: 1248, target: big }]); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); }; for (let i = 0; i < 8; i++) run(i); const t = performance.now(); for (let i = 0; i < 40; i++) run(i); return (performance.now() - t) / 40; };
-  const idle = cost('idle'), working = cost('working'), gpu = gl.getExtension('WEBGL_debug_renderer_info');
+  const best = (a: Activity) => Math.min(cost(a), cost(a), cost(a)), idle = best('idle'), working = best('working'), gpu = gl.getExtension('WEBGL_debug_renderer_info');
   out.notes.push(`GPU: ${idle.toFixed(1)} ms idle, ${working.toFixed(1)} ms working, at 480 px and 2x, on ${gpu ? gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL) : 'this computer'}`);
   if (Math.max(idle, working) > 8) out.warnings.push('Slow to draw. Aim for about 5 ms on a fast laptop');
   return out;

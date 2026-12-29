@@ -1,6 +1,21 @@
 # Drawing materials in one shader
 
-Ready to use, already included: `bfRot(a)`, `bfHash(p)`, `bfNoise(p)`, `bfMin(a,b,k)` (soft union), `bfEllipsoid(p,r)`, `bfEllipse(p,r)`, `bfBox(p,b,r)`, `bfBox2(p,b,r)`, `bfSegment(p,a,b)`, `bfArc(p,r,up)`, `bfAA(d)`, `PI`.
+Ready to use, already included. Anything else you write yourself.
+
+```glsl
+const float PI;
+mat2  bfRot(float angle);
+float bfHash(vec2 p);                         // 0..1
+float bfNoise(vec2 p);                        // 0..1, smooth
+float bfMin(float a, float b, float k);       // soft union of two distances
+float bfEllipsoid(vec3 p, vec3 radii);        // 3D
+float bfBox(vec3 p, vec3 half, float round);  // 3D
+float bfEllipse(vec2 p, vec2 radii);          // 2D
+float bfBox2(vec2 p, vec2 half, float round); // 2D
+float bfSegment(vec2 p, vec2 a, vec2 b);      // 2D, distance to a line. Subtract its thickness
+float bfArc(vec2 p, float radius, float up);  // 2D, up 1. is a hill, -1. a cup
+float bfAA(float distance);                   // 2D, 1 inside and 0 outside, smooth edge
+```
 
 Choose the cheapest technique that gives the material. Read the closest finished character for the details.
 

@@ -37,6 +37,10 @@ thinking: (t, { time, voice, energy, traits }) => ({ lookY: 0.8, tail: sin(time 
 
 Shared channels, already there, read as `p_<name>`: `open` (eyelids, rest 1), `joy`, `rest`, `worry`, `wide`, `wink`, `mouth`, `lookX`, `lookY`, `turn`, `nod`, `tilt`, `x`, `y`, `squash`, `glow`, `dim`. Use them for what they say and declare only what is yours.
 
+## Types
+
+To check types, if the project has TypeScript: `npx tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --ignoreConfig <name>.ts` (leave out `--ignoreConfig` before TypeScript 6). Without it, `blobfolk check` still finds wrong names and values.
+
 ## Easy to get wrong
 
 - **Turning:** a positive `turn` must turn the body to the right of the screen, the same side as positive `uGaze.x`. Check with the `gaze` view. If the eyes and the body disagree, the sign is wrong.

@@ -153,7 +153,7 @@ export const gota = defineCharacter({
   gestures: {
     nod: { seconds: 0.9, pose: (k) => ({ nod: sin(k * PI * 4) * 0.4 * (1 - k), squash: sin(k * PI * 4) * 0.35 * (1 - k), lookY: -sin(k * PI * 4) * 0.4 * (1 - k) }) },
     wave: { seconds: 1.7, pose: (k) => { const e = sin(k * PI) ** 0.5; return { handL: e, upL: e * (0.9 + sin(k * PI * 8) * 0.45), tilt: e * 0.13, joy: min(1, e * 1.4) }; } },
-    celebrate: { seconds: 1.8, pose: (k) => { const e = sin(k * PI), j = abs(sin(k * PI * 3)) * e; return { y: j * 0.6, squash: -j * 0.4 + (1 - abs(sin(k * PI * 3))) * 0.3 * e, split: e, spin: k * 9, glow: e * 0.8, joy: min(1, e * 2), handL: e, handR: e, upL: e, upR: e }; } },
+    celebrate: { seconds: 1.8, pose: (k) => { const e = sin(k * PI), j = abs(sin(k * PI * 3)) * e; return { y: j * 0.34, squash: -j * 0.28 + (1 - abs(sin(k * PI * 3))) * 0.3 * e, split: e, spin: k * 9, glow: e * 0.8, joy: min(1, e * 2), handL: e, handR: e, upL: e, upR: e }; } },
   },
   still({ colors: { a, b, c, ink }, traits: t, activity, feeling, tiny, uid }) {
     const W = 31 * t.plump!, s = t.side!, fail = activity === 'failed', done = activity === 'done', wait = activity === 'waiting', work = activity === 'working', think = activity === 'thinking';

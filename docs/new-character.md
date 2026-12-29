@@ -51,7 +51,7 @@ npx blobfolk check <name>.ts motion:thinking gaze   # only these views
 npx blobfolk check <name>.ts states --cell 420      # closer
 ```
 
-Views: `states` `feelings` `gestures` `presets` `sizes` `gaze` `seeds:40` `seeds:40:still` `motion:<state>` `change:<state>:<state>`.
+Views: `states` `states:live` `silhouette` `feelings` `gestures` `presets` `sizes` `gaze` `seeds:40` `seeds:40:still` `motion:<state>` `change:<state>:<state>`.
 
 Working with a coding agent? The skill `create-blobfolk-character` takes it through all of this.
 

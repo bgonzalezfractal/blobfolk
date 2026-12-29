@@ -21,7 +21,9 @@ export function defineCharacter<const D extends CharacterDefinition>(def: D): D 
   for (const g of GESTURES) if (!def.gestures[g]) fail(`missing gesture "${g}"`);
   for (const n of [...Object.keys(def.params), ...Object.keys(def.traits)]) if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(n) || RESERVED.includes(n)) fail(`"${n}" is not a usable parameter name`);
   for (const n of Object.keys(def.params)) if (n in CHANNELS) fail(`"${n}" is already a shared channel; use it without declaring it`);
-  const ctx = { time: 0, look: { character: def.id, seed: '', palette: def.palettes[0]!, traits: {}, tempo: 1, energy: 1, phase: 0 }, traits: new Proxy({}, { get: () => 0 }), energy: 1, voice: 0 };
+  // The middle of every range, so a pose that divides by a trait is tried with real values.
+  const traits = Object.fromEntries(Object.entries(def.traits).map(([n, t]) => [n, 'range' in t ? (t.range[0] + t.range[1]) / 2 : t.choices[0]!]));
+  const ctx = { time: 0, look: { character: def.id, seed: '', palette: def.palettes[0]!, traits, tempo: 1, energy: 1, phase: 0 }, traits, energy: 1, voice: 0 };
   const known = (where: string, pose: object) => { for (const [k, v] of Object.entries(pose)) { if (!(k in CHANNELS) && !(k in def.params)) fail(`${where} sets "${k}", which is not in params`); if (!Number.isFinite(v)) fail(`${where} gives "${k}" a value that is not a number`); } };
   for (const a of ACTIVITIES) known(a, def.activities[a](1, ctx));
   for (const f of FEELINGS) if (f !== 'neutral') known(f, def.feelings[f](1, ctx));
