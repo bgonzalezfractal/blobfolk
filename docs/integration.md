@@ -1,10 +1,15 @@
-# Using the local build in Community OS
+# Using Blobfolk in Community OS
 
-Nothing is published. These steps install the build from this folder.
+1. Install the tagged version from GitHub, in the package that draws agents:
 
-1. Here: `npm install && npm run build && npm pack`. It leaves `blobfolk-0.0.0.tgz`.
-2. In `cchia-community`, copy the file to a `vendor/` folder and add it to the package that draws agents (`packages/ui`):
-   `"blobfolk": "file:../../vendor/blobfolk-0.0.0.tgz"`. Then install with that repo's package manager.
+```sh
+pnpm --filter @cos/ui add "github:bgonzalezfractal/blobfolk#v0.1.0"
+```
+
+It comes already built: no build step, no other packages.
+
+2. **Access.** While the repository is private, this works only on computers signed in to a GitHub account that can read it. The CI and the Docker image of Community OS would fail to install it. Making the repository public, or publishing to npm, solves that.
+
 3. Make a client component. Importing the character file is what lets the server draw the still.
 
 ```tsx
@@ -34,4 +39,6 @@ export function AgentCharacter({ id, activity, size = 40 }) {
 
 **Reduced motion.** The library follows the system setting. For the member's own setting (`data-motion="reduce"`), pass `motion="still"`.
 
-**Not tested yet:** an install inside that repo, with Next.js 16.
+**Tested** in a new app with Next.js 16.5, React 19.3, TypeScript 5.9 and pnpm 10.34, with the same security header as Community OS: server HTML, waking up, state changes, and only the characters in use are downloaded. **Not tested** inside Community OS itself.
+
+**A new version:** here, raise `version` in `package.json`, commit, and run `npm run release`. There, install the new tag.
