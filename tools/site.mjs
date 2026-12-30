@@ -40,7 +40,7 @@ const author = (d) => (/^[\w-]+$/.test(d.author ?? '') ? d.author : '');
 
 const DOCS = [
   ['docs/start.html', 'Start', 'site/docs/start.md'], ['docs/states.html', 'What it is doing', 'site/docs/states.md'], ['docs/looks.html', 'Looks', 'site/docs/looks.md'],
-  ['docs/borders-and-names.html', 'Borders and names', 'site/docs/borders-and-names.md'], ['docs/stills.html', 'Still images', 'site/docs/stills.md'], ['docs/options.html', 'All options', 'site/docs/options.md'], ['docs/make.html', 'Make a character', 'docs/new-character.md'], ['docs/border.html', 'Make a border', 'docs/new-border.md'], ['docs/contribute.html', 'Add it to the library', 'CONTRIBUTING.md'],
+  ['docs/borders-and-names.html', 'Borders and names', 'site/docs/borders-and-names.md'], ['docs/stills.html', 'Still images', 'site/docs/stills.md'], ['docs/options.html', 'All options', 'site/docs/options.md'], ['docs/flat.html', 'Make one with shapes', 'docs/new-drawing.md'], ['docs/make.html', 'Make one with a shader', 'docs/new-character.md'], ['docs/border.html', 'Make a border', 'docs/new-border.md'], ['docs/contribute.html', 'Add it to the library', 'CONTRIBUTING.md'],
 ];
 const icon = B.renderStill('gota', { size: 24 });
 function page(path, { title, description, body }) {
@@ -52,7 +52,7 @@ function page(path, { title, description, body }) {
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${home}characters.jpg"><meta name="twitter:card" content="summary_large_image">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${up}style.css"><script type="module" src="${up}app.js"></script></head><body>
-<header class="top"><a class="logo" href="${up}index.html">${icon}Blobfolk</a><a href="${up}gallery.html"${on('', path === 'gallery.html' || path.startsWith('characters/'))}>Gallery</a><a href="${up}docs/start.html"${on('', path.startsWith('docs/') && !/make|border|contribute/.test(path))}>Docs</a><a href="${up}docs/contribute.html"${on('', /make|border|contribute/.test(path))}>Add yours</a><a href="${github}">GitHub</a><button type="button" class="theme" hidden>Dark</button></header>
+<header class="top"><a class="logo" href="${up}index.html">${icon}Blobfolk</a><a href="${up}gallery.html"${on('', path === 'gallery.html' || path.startsWith('characters/'))}>Gallery</a><a href="${up}docs/start.html"${on('', path.startsWith('docs/') && !/make|flat|border\.|contribute/.test(path))}>Docs</a><a href="${up}docs/contribute.html"${on('', /make|flat|border\.|contribute/.test(path))}>Add yours</a><a href="${github}">GitHub</a><button type="button" class="theme" hidden>Dark</button></header>
 <main>${body.replaceAll('{up}', up)}</main>
 <footer><div class="wrap"><p>Blobfolk is open source, under the MIT license.</p><a href="${github}">Code</a><a href="${github}/issues">Report a problem</a><a href="${up}docs/contribute.html">Add your character</a></div></footer></body></html>`);
 }
@@ -77,7 +77,7 @@ page('index.html', { description: 'Give your AI agent a living body, drawn in co
 <div class="names">${defs.map((d) => `<a href="characters/${d.id}.html">${fig(d, { seed: NAME }, d.name)}</a>`).join('')}</div></section>
 <section class="wrap part split"><div><h2>One component in React</h2>${code(`import { Character } from 'blobfolk/react'\n\n<Character\n  is="gota"\n  seed="garden-helper"\n  activity="thinking"\n  size={96}\n/>`)}<p>Your agent’s status can set the activity by itself. <a href="docs/states.html">Connect it</a>.</p></div>
 <div><h2>One tag anywhere else</h2>${code(`<script type="module">import 'blobfolk/element'</script>\n\n<blob-folk\n  character="gota"\n  seed="garden-helper"\n  activity="thinking"\n  size="96"\n></blob-folk>`)}<p>There is also plain JavaScript, and SVG for servers and emails. <a href="docs/start.html">See all the ways</a>.</p></div></section>
-<section class="wrap part split"><div><h2>Make your own</h2><p class="lead">A character is one file. Start from a working one and change it while you watch.</p>${code('npx blobfolk new ajolote\nnpx blobfolk preview ajolote.ts\nnpx blobfolk check ajolote.ts')}<p><a href="docs/make.html">How to make a good one</a></p></div>
+<section class="wrap part split"><div><h2>Make your own</h2><p class="lead">A character is one file. Describe it with simple shapes, or type it as pixels, and it already moves.</p>${code('npx blobfolk new ajolote --2d\nnpx blobfolk preview ajolote.ts\nnpx blobfolk check ajolote.ts')}<p><a href="docs/flat.html">How to draw one</a></p></div>
 <div><h2>Add it to the library</h2><p class="lead">Open a pull request with your file. Once it is merged, everybody can use it and the gallery shows it with your name.</p><a class="btn" href="docs/contribute.html">Add yours</a></div></section>` });
 
 // ---- gallery

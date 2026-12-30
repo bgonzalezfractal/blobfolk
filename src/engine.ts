@@ -11,7 +11,7 @@ interface Program {
   at: Record<string, WebGLUniformLocation | null>; texture: WebGLTexture | null;
 }
 export interface Colors { a: string; b: string; c: string; ink: string }
-export interface Job { def: CharacterDefinition; look: Look; colors: Colors; frame: Frame; pixels: number; target: CanvasRenderingContext2D }
+export interface Job { def: CharacterDefinition; look: Look; colors: Colors; frame: Frame; pixels: number; target: CanvasRenderingContext2D; /** Shown at 24 CSS pixels or less. */ tiny?: boolean }
 
 /** Something the engine asks for work on every tick. */
 export interface Client {
@@ -64,6 +64,8 @@ class Engine {
   get available(): boolean { return this.start() !== null; }
   /** There is a context, or there will be one again after a loss. */
   get supported(): boolean { this.start(); return !this.unsupported; }
+  /** This one can move here. Flat drawings always can. */
+  can(def: CharacterDefinition): boolean { return !!def.paint || (this.supported && !this.failed(def)); }
 
   private start(): WebGL2RenderingContext | null {
     if (this.gl || this.unsupported) return this.gl;
@@ -138,6 +140,7 @@ class Engine {
   }
   /** False while the shader compiles, or if it cannot. The still stays up meanwhile. */
   ready(def: CharacterDefinition, wait = false): boolean {
+    if (def.paint) return true;
     if (!this.start()) return false;
     return this.finish(def, this.programs.get(def) ?? this.compile(def), wait);
   }
@@ -153,6 +156,7 @@ class Engine {
   private prepared = new Map<CharacterDefinition, Promise<void>>();
   /** Does the slow first-time work while the page is quiet, so the first movement does not wait for it. */
   prepare(def: CharacterDefinition): Promise<void> {
+    if (def.paint) return Promise.resolve();
     let p = this.prepared.get(def);
     if (!p) this.prepared.set(def, (p = this.warm(def)));
     return p;
@@ -186,7 +190,9 @@ class Engine {
   }
 
   /** Draws jobs whose shaders are ready. Several share each pass. */
-  render(jobs: Job[]): void {
+  render(all: Job[]): void {
+    const jobs: Job[] = [];
+    for (const j of all) if (j.def.paint) j.def.paint(j.target, j.frame, j.look, j.colors, j.pixels, j.tiny ?? false); else jobs.push(j);
     if (!jobs.length || !this.start()) return;
     const canvas = this.canvas!;
     const sorted = [...jobs].sort((a, b) => b.pixels - a.pixels);
@@ -229,7 +235,6 @@ class Engine {
       return;
     }
     this.raf = requestAnimationFrame(this.loop);
-    if (!this.start()) { if (this.unsupported) this.clients.clear(); return; }
     if (this.previous) this.tune(now - this.previous);
     this.previous = now;
     // A page full of characters shares a budget: the ones waiting longest go first.

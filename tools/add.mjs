@@ -1,6 +1,7 @@
 // Adds a character to the library and puts it in every list that names the characters.
 //   npm run add ajolote                 start src/characters/ajolote.ts from the template
 //   npm run add ../somewhere/ajolote.ts bring in a file you already have
+//   npm run add ajolote -- --2d         the same, with flat shapes
 //   npm run add aro -- --border         the same for a border: src/borders/aro.ts
 //   npm run add                         only rewrite the lists, after renaming or deleting one
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -37,7 +38,7 @@ function add(what) {
   if (['index', 'react', 'element', 'agents'].includes(id)) stop(`"${id}" is already a part of the library. Choose another name`);
   if (given && !existsSync(resolve(what))) stop(`${what} does not exist`);
   if ([...roster(), ...roster('borders')].includes(id)) stop(`There is already one called ${id}`);
-  const code = given ? text : read(border ? 'templates/border.ts' : 'templates/character.ts').replaceAll('mychar', id).replaceAll('MyChar', id[0].toUpperCase() + id.slice(1));
+  const code = given ? text : read(border ? 'templates/border.ts' : process.argv.includes('--2d') ? 'templates/drawing.ts' : 'templates/character.ts').replaceAll('mychar', id).replaceAll('MyChar', id[0].toUpperCase() + id.slice(1));
   // Inside the library a character imports from ../public, never from the finished package.
   writeFileSync(at(file), code.replace(/from (['"])blobfolk\1/g, "from '../public'"));
   console.log(`Created ${file}\n\nSee it live:   npm run build && node bin/blobfolk.mjs preview ${file}\nCheck it:      node bin/blobfolk.mjs check ${file}`);

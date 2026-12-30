@@ -19,7 +19,7 @@ export function sheet(def: CharacterDefinition, view: string, o: { bg?: string[]
   if (!engine.ready(def, true)) throw new Error('The shader does not compile');
   const base = createLook(def, seed ? { seed } : {});
   const box = (text: string, bg: string, size: number) => { const d = document.createElement('div'); d.style.cssText = `width:${size}px;background:${bg};color:${bg === '#111' || bg.startsWith('#0') || bg.startsWith('#1') ? '#ddd' : '#333'};text-align:center;padding-bottom:4px`; const h = document.createElement('div'); h.style.cssText = `width:${size}px;height:${size}px;display:grid;place-items:center`; d.append(h, text); r.append(d); return h; };
-  const draw = (h: HTMLElement, look: Look, frame: Frame, px: number) => { const c = document.createElement('canvas'); engine.render([{ def, look, colors: lookColors(look), frame, pixels: Math.round(px * 1.3), target: c.getContext('2d')! }]); c.style.cssText = `width:${px}px;height:${px}px`; h.append(c); return c; };
+  const draw = (h: HTMLElement, look: Look, frame: Frame, px: number, real = false) => { const c = document.createElement('canvas'); engine.render([{ def, look, colors: lookColors(look), frame, pixels: Math.round(real ? px * 2 : px * 1.3), tiny: real && px <= 24 * 1.3, target: c.getContext('2d')! }]); c.style.cssText = `width:${px}px;height:${px}px`; h.append(c); return c; };
   const shot = (text: string, bg: string, look: Look, o: Shot = {}, size = cell) => { const a = new Actor(def, look); a.activity = o.activity ?? 'idle'; a.feeling = o.feeling ?? 'neutral'; a.voice = o.voice ?? null; const f = o.t === undefined && !o.gesture ? (o.goal ? a.at(1, o.goal) : a.poster()) : a.at(o.t ?? 1, o.goal, o.gesture); draw(box(text, bg, size), look, f, size); };
   const still = (text: string, bg: string, look: Look, o: { activity?: Activity; feeling?: Feeling }, size: number, px: number) => { const h = box(text, bg, size); h.innerHTML = `<div style="width:${px}px;height:${px}px">${stillFrom(def, look, lookColors(look), { ...o, size: px })}</div>`; };
   const [kind, x = '', y = ''] = view.split(':'), first = bgs[0]!;
@@ -28,7 +28,7 @@ export function sheet(def: CharacterDefinition, view: string, o: { bg?: string[]
   if (kind === 'gestures') for (const g of T.GESTURES) for (let i = 1; i < 7; i++) shot(`${g} ${i}/7`, first, base, { gesture: { name: g, k: i / 7 } });
   if (kind === 'presets') { shot('default', first, createLook(def)); for (const p of Object.keys(def.presets ?? {})) shot(p, first, createLook(def, { preset: p })); for (const p of Object.keys(def.presets ?? {})) { const l = createLook(def, { preset: p }); still(p, first, l, {}, cell, cell * 0.77); } }
   if (kind === 'seeds') for (let i = 0; i < (Number(x) || 40); i++) { const l = createLook(def, { seed: `agent-${i}` }), bg = bgs[i % bgs.length]!; y === 'still' ? still(l.seed, bg, l, {}, cell, cell * 0.77) : shot(`${l.seed} ${l.palette.name}`, bg, l); }
-  if (kind === 'sizes') for (const bg of bgs) for (const px of [16, 24, 32, 48, 64, 96]) { still(`still ${px}`, bg, base, {}, 105, px); const a = new Actor(def, base); draw(box(`live ${px}`, bg, 105), base, a.poster(), px * 1.3); }
+  if (kind === 'sizes') for (const bg of bgs) for (const px of [16, 24, 32, 48, 64, 96]) { still(`still ${px}`, bg, base, {}, 105, px); const a = new Actor(def, base); draw(box(`live ${px}`, bg, 105), base, a.poster(), px * 1.3, true); }
   if (kind === 'gaze') for (const [gx, gy] of [[-0.9, 0], [0.9, 0], [0, 0.9], [0, -0.9], [0.7, 0.7], [0, 0]] as const) shot(`look ${gx},${gy}`, first, base, { goal: { x: gx, y: gy } });
   if (kind === 'motion') for (let i = 0; i < 18; i++) (T.GESTURES as readonly string[]).includes(x) ? shot(`${i}/17`, first, base, { gesture: { name: x as Gesture, k: i / 17 } }) : shot(`${(i * 0.2).toFixed(1)} s`, first, base, { activity: x as Activity, t: i * 0.2 });
   if (kind === 'change') { const a = new Actor(def, base); a.set(x as Activity, 'neutral'); for (let i = 0; i < 120; i++) a.step(1 / 60, { x: 0, y: 0 }); a.set(y as Activity, 'neutral'); for (let i = 0; i < 18; i++) { const f = a.step(1 / 60, { x: 0, y: 0 }); draw(box(`${(i * 0.083).toFixed(2)} s`, first, cell), base, f, cell); for (let j = 0; j < 4; j++) a.step(1 / 60, { x: 0, y: 0 }); } }
@@ -98,6 +98,13 @@ export function audit(def: CharacterDefinition): Report {
   out.problems = [...new Set(out.problems)];
 
   // Cost. Reading a pixel makes the GPU finish
+  if (def.paint) {
+    const big = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!, a = new Actor(def, base); a.activity = 'working';
+    const time = (px: number) => { const run = (i: number) => engine.render([{ def, look: base, colors: lookColors(base), frame: a.at(1 + i * 0.02), pixels: px, target: big }]), done = () => big.getImageData(0, 0, 1, 1); for (let i = 0; i < 20; i++) run(i); const t = performance.now(); for (let i = 0; i < 200; i++) { run(i); done(); } return (performance.now() - t) / 200; };
+    const small = time(104), large = time(1248); out.notes.push(`Processor: ${small.toFixed(2)} ms at 40 px, ${large.toFixed(1)} ms at 480 px and 2x. No graphics card needed`);
+    if (small > 0.6) out.warnings.push('Slow to draw. Use fewer shapes: aim for under 0.4 ms at 40 px');
+    return out;
+  }
   const gl = (engine as unknown as { gl: WebGL2RenderingContext }).gl, one = new Uint8Array(4), big = document.createElement('canvas').getContext('2d')!;
   const cost = (activity: Activity) => { const a = new Actor(def, base); a.activity = activity; const run = (i: number) => { engine.render([{ def, look: base, colors: lookColors(base), frame: a.at(1 + i * 0.02), pixels: 1248, target: big }]); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); }; for (let i = 0; i < 8; i++) run(i); const t = performance.now(); for (let i = 0; i < 40; i++) run(i); return (performance.now() - t) / 40; };
   const gpu = gl.getExtension('WEBGL_debug_renderer_info'), renderer = gpu ? String(gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL)) : 'this computer';

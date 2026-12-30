@@ -1,5 +1,7 @@
 # Making a character
 
+This guide is for characters drawn with a shader: fur, glass, metal, light. If you have never written one, start with [a flat character](new-drawing.md): it is much easier and does everything the others do.
+
 A character is one file: a shader, some numbers and an SVG. `src/characters/gota.ts` is a worked example. Read `src/types.ts` for the contract and `src/glsl.ts` for the helpers.
 
 | You write | The core does |

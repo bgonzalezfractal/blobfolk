@@ -59,7 +59,12 @@ Only if they already said not to stop: choose your recommendation, say so, and c
 
 ## 5. Build the body
 
-Run `npx blobfolk new <name>` (lowercase letters). It makes `<name>.ts`, complete and working. Read [references/contract.md](references/contract.md) for the rules of the file, and [references/shaders.md](references/shaders.md) for how to draw the material you need.
+First decide how to draw it:
+
+- **With shapes** (`npx blobfolk new <name> --2d`): flat colour, pixels, hand-drawn lines, cut paper, stickers, logos that come alive. Faster to make, to change and to draw. Read `node_modules/blobfolk/docs/new-drawing.md`; it replaces the two references below, and the still makes itself. If the person has to maintain it and does not write shaders, prefer this.
+- **With a shader** (`npx blobfolk new <name>`): fur, glass, metal, light, volume.
+
+Use lowercase letters. It makes `<name>.ts`, complete and working. For a shader, read [references/contract.md](references/contract.md) for the rules of the file, and [references/shaders.md](references/shaders.md) for how to draw the material you need.
 
 Work in this order and look after each step:
 

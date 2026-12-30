@@ -138,15 +138,15 @@ export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHa
     size: o.size ?? 0, visible: false, fps: 60, last: 0,
     tick(_now, dt, quality) {
       if (!def || !colors || !look || !target || client.size < 1 || !play()) return null;
+      if (!engine.can(def)) { clear(); return null; }
       if (!engine.ready(def)) {
         // What is drawn may be somebody else by now
         if (live) { live = false; canvas!.style.opacity = '0'; still.style.visibility = ''; }
-        if (engine.failed(def)) engine.remove(client);
         return null;
       }
       const v = typeof o.voice === 'function' ? o.voice() : o.voice;
       actor!.voice = v ?? null;
-      return { def, look, colors, frame: actor!.step(dt, goal(host.getBoundingClientRect())), pixels: pixels(quality), target };
+      return { def, look, colors, frame: actor!.step(dt, goal(host.getBoundingClientRect())), pixels: pixels(quality), target, tiny: client.size <= 24 };
     },
     drawn() { if (!awake()) { if (!fadeTimer) refresh(); } else reveal(); },
   };
@@ -155,7 +155,7 @@ export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHa
     if (canvas) return;
     canvas = document.createElement('canvas'); target = canvas.getContext('2d');
     canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.cssText = `${STAGE};opacity:0`;
+    canvas.style.cssText = `${STAGE};opacity:0${def?.pixels ? ';image-rendering:pixelated' : ''}`;
     host.append(canvas);
   };
   /** Back to the still alone. */
@@ -181,7 +181,7 @@ export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHa
   const pose = () => {
     clearTimeout(poseTimer);
     if (dead || !def || !look || !colors || client.size < 1 || !client.visible || !calm()) return;
-    if (!engine.supported || engine.failed(def)) return;
+    if (!engine.can(def)) return;
     if (!engine.ready(def)) { poseTimer = window.setTimeout(pose, 80); return; }
     easel();
     const a = new Actor(def, look); a.activity = shown; a.feeling = o.feeling ?? 'neutral';
@@ -190,9 +190,9 @@ export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHa
   };
   const refresh = () => {
     if (dead || !def || !look || !colors) return;
-    if (calm()) { engine.remove(client); if (client.size > 90 && !o.picture) pose(); else clear(); return; }
+    if (calm()) { engine.remove(client); if (client.size > 90 && !o.picture && !def.paint) pose(); else clear(); return; }
     if (!awake()) { settle(); return; }
-    if (!engine.supported || engine.failed(def)) { clear(); return; }
+    if (!engine.can(def)) { clear(); return; }
     if (!live && fadeTimer) { clearTimeout(fadeTimer); fadeTimer = 0; if (canvas) reveal(); }
     const top = client.size <= 48 ? 24 : client.size <= 120 ? 40 : 60;
     client.fps = Math.min(top, def.steps ?? 60);
@@ -241,7 +241,7 @@ export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHa
       colors = lookColors(look, over);
       actor?.set(shown, o.feeling ?? 'neutral');
       drawStill(); refresh();
-      if (o.motion === 'hover' && !calm() && engine.supported) void engine.prepare(def);
+      if (o.motion === 'hover' && !calm() && engine.can(def)) void engine.prepare(def);
     },
   };
   const apply = () => {
@@ -288,7 +288,7 @@ export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHa
 
 /** Does the slow first-time work of these characters or borders while the page is quiet: download, compile, first drawing. */
 export async function prepare(...is: CharacterSource[]): Promise<void> {
-  await Promise.all(is.map(async (x) => { const d = await loadCharacter(x); if (engine.supported) await engine.prepare(d); }));
+  await Promise.all(is.map(async (x) => { const d = await loadCharacter(x); if (engine.can(d)) await engine.prepare(d); }));
 }
 
 /**

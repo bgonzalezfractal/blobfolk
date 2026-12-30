@@ -35,6 +35,8 @@ To be credited in the gallery, add your GitHub user name next to `material`:
 
 For a **border**, use `npm run add aro -- --border`. It goes in `src/borders/`, and its guide is [Making a border](docs/new-border.md).
 
+Do you prefer flat shapes to shaders? Use `npm run add ajolote -- --2d`. Its guide is [Making a flat character](docs/new-drawing.md), and it has the same place in the gallery.
+
 ## 3. Check it
 
 ```sh
@@ -54,7 +56,7 @@ Commit your character, `src/builtins.ts` and `package.json`. Add the picture of 
 - **It is yours.** You made it, it does not look like a known character from a company, game or film, and you agree to share it under the [MIT license](LICENSE).
 - **You can read its state without words.** Idle, thinking, working, waiting and done are easy to tell apart.
 - **It has variety.** At least 8 palettes and 5 presets, and seeds change more than colour.
-- **It is light.** Aim for about 5 ms per frame at 480 px on a fast laptop.
+- **It is light.** Aim for about 5 ms per frame at 480 px on a fast laptop, or 0.4 ms at 40 px if it is flat.
 - **It only imports from `../public`.** No packages, images or network.
 
 A review may ask for changes to the design as well as the code.

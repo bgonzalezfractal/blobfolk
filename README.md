@@ -2,7 +2,7 @@
 
 **Living characters for AI agents, drawn in code.** Give an agent a body that breathes, looks at things and shows what it is doing. The same name always gives the same unique character. One small shader each, no dependencies, no images.
 
-![Ronda, Gota, Chispa, Tilde, Pila, Nube, Pliego, Vela, Caracol and Muelle](docs/characters.jpg)
+![Ronda, Gota, Chispa, Tilde, Pila, Nube, Pliego, Vela, Caracol, Muelle, Croa, Garabato and Tucán](docs/characters.jpg)
 
 > In development. Not on npm yet. Install it from GitHub:
 >
@@ -41,7 +41,7 @@ agent.gesture('celebrate')
 
 | | |
 |---|---|
-| Characters | `ronda` plush, `gota` glass, `chispa` light, `tilde` ink, `pila` ceramic, `nube` weather, `pliego` folded paper, `vela` wax and fire, `caracol` mother-of-pearl, `muelle` steel. Only the ones you use are downloaded |
+| Characters | `ronda` plush, `gota` glass, `chispa` light, `tilde` ink, `pila` ceramic, `nube` weather, `pliego` folded paper, `vela` wax and fire, `caracol` mother-of-pearl, `muelle` steel, and flat ones: `croa` pixels, `garabato` one marker line, `tucan` cut paper. Only the ones you use are downloaded |
 | `activity` | idle, listening, thinking, speaking, working, waiting, done, failed |
 | `feeling` | neutral, happy, curious, worried, surprised, sleepy |
 | `gesture()` | nod, wave, celebrate |
@@ -59,13 +59,14 @@ agent.gesture('celebrate')
 ## Make your own
 
 ```sh
-npx blobfolk new ajolote            # one file, ready to change
+npx blobfolk new ajolote --2d       # one file, ready to change, drawn with simple shapes
+npx blobfolk new ajolote            # the same with a shader: fur, glass, metal
 npx blobfolk preview ajolote.ts     # every state and variation, reloads when you save
 npx blobfolk check ajolote.ts       # finds what is broken and takes pictures of every state
 npx blobfolk export ajolote.ts      # one HTML file to open, send or host anywhere
 ```
 
-Import the file and it answers to its name like the others: `<Character is="ajolote" />`. Guide: [docs/new-character.md](docs/new-character.md).
+Import the file and it answers to its name like the others: `<Character is="ajolote" />`. You do not need to know shaders: a flat character is a list of shapes, or pixels typed as text, and it already has every state. Guides: [with shapes](docs/new-drawing.md), [with a shader](docs/new-character.md).
 
 ### Or ask your coding agent
 

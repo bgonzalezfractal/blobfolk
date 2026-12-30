@@ -13,7 +13,7 @@ const loaders = new Map<string, Loader>(), lazyBorders = new Set<string>();
 export function defineCharacter<const D extends CharacterDefinition>(def: D): D {
   const fail = (why: string): never => { throw new Error(`blobfolk: character "${def.id}": ${why}`); };
   if (!/^[a-z][a-z0-9-]*$/.test(def.id)) fail('the id must be lowercase letters, digits and dashes');
-  if (!/vec4\s+character\s*\(\s*vec2/.test(def.shader)) fail('the shader must define `vec4 character(vec2 uv)`');
+  if (!def.paint && !/vec4\s+character\s*\(\s*vec2/.test(def.shader)) fail('the shader must define `vec4 character(vec2 uv)`');
   if (!def.palettes.length) fail('needs at least one palette');
   for (const p of def.palettes) for (const k of ['a', 'b', 'c', 'accent', 'glow'] as const) if (!/^#[0-9a-f]{6}$/i.test(p[k])) fail(`palette "${p.name}": ${k} must be #rrggbb`);
   for (const a of ACTIVITIES) if (!def.activities[a]) fail(`missing activity "${a}"`);

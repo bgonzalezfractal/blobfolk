@@ -79,6 +79,21 @@ test('without a graphics card it stays a still, and nothing keeps working', asyn
   });
   assert.match(svg, /<svg/); assert.equal(frames, 0);
 });
+test('flat drawings move without a graphics card, and the still is the same picture', async () => {
+  await fresh();
+  const [moves, same] = await run(async () => {
+    const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...x) { return kind === 'webgl2' ? null : real.call(this, kind, ...x); };
+    const d = await B.loadCharacter('garabato'); box('a', { is: 'garabato', size: 80 }); await until(() => drawn('a') > 300);
+    const shot = () => canvas('a').toDataURL(), one = shot(); await wait(500); const moves = shot() !== one;
+    // The moment of the still, drawn both ways at 104 pixels
+    const look = B.createLook(d), c = { ...look.palette, ink: look.palette.ink }, actor = new B.Actor(d, look), live = document.createElement('canvas'), g = real.call(live, '2d');
+    actor.activity = 'done'; B.engine.render([{ def: d, look, colors: c, frame: actor.poster(), pixels: 130, target: g }]);
+    const img = new Image(); img.src = `data:image/svg+xml,${encodeURIComponent(B.renderStill(d, { activity: 'done', size: 100 }).replace('viewBox="0 0 100 100" width="100" height="100"', 'viewBox="-15 -15 130 130" width="130" height="130"'))}`; await img.decode();
+    const flat = document.createElement('canvas'); flat.width = flat.height = 130; const f = real.call(flat, '2d'); f.drawImage(img, 0, 0);
+    const x = g.getImageData(0, 0, 130, 130).data, y = f.getImageData(0, 0, 130, 130).data; let off = 0; for (let i = 3; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) > 90) off++; return [moves, off];
+  });
+  assert.ok(moves); assert.ok(same < 60, `${same} pixels differ`);
+});
 test('a shader that does not compile stops trying', async () => {
   await fresh();
   const [svg, frames] = await run(async () => {

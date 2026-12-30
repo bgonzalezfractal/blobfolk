@@ -37,6 +37,7 @@ test('states blend: a change always starts from the current pose', () => {
     const a = new B.Actor(d, B.createLook(d));
     for (const next of [...B.ACTIVITIES, ...B.ACTIVITIES].sort()) {
       for (let i = 0; i < 90; i++) a.step(1 / 60, { x: 0, y: 0 });
+      if (a.activity === next) continue; // nothing changes: a pose may move in steps
       const before = a.step(1 / 60, { x: 0, y: 0 }).params.slice(); a.set(next, 'neutral');
       const after = a.step(0.001, { x: 0, y: 0 }).params;
       a.names.forEach((n, i) => { if (n !== 'open' && !d.angles?.includes(n)) assert.ok(Math.abs(after[i] - before[i]) < 0.12, `${d.id}.${n} jumps ${before[i]} -> ${after[i]} at ${next}`); });
@@ -72,6 +73,20 @@ test('borders: many different ones, at any corner, and React draws them on the s
   }
   for (const f of readdirSync('src/borders')) for (const [, from] of readFileSync(`src/borders/${f}`, 'utf8').matchAll(/from '([^']+)'/g)) assert.equal(from, '../public', f);
   const html = renderToString(createElement(Border, { is: 'hiedra', seed: 'ana', size: 40 }, createElement('img'))); assert.match(html, /<img/); assert.match(html, /<svg/); assert.match(renderToString(createElement(Name, { seed: 'ana' }, 'Ana')), /linear-gradient/);
+});
+test('the examples of the drawing guide work as they are written', () => {
+  const blocks = [...readFileSync('docs/new-drawing.md', 'utf8').matchAll(/```ts\n([\s\S]*?)```/g)].map((m) => m[1]).filter((b) => b.includes('draw:'));
+  assert.equal(blocks.length, 3);
+  const names = Object.keys(B).filter((n) => /^[a-z]/i.test(n)), palettes = B.getCharacter('croa').palettes;
+  blocks.forEach((b, i) => {
+    const d = B.defineDrawing({ id: `guide${i}`, name: 'Guide', material: 'x', palettes, ...new Function(...names, `return {${b}}`)(...names.map((n) => B[n])) });
+    const stills = new Set(B.ACTIVITIES.map((activity) => { const svg = B.renderStill(d, { activity, size: 96 }).replace(/bf[0-9a-z]+/g, ''); assert.doesNotMatch(svg, /NaN|undefined/); assert.ok(svg.length > 400); return svg; }));
+    assert.ok(stills.size >= 4, `example ${i + 1}: ${stills.size} different states`);
+  });
+});
+test('shadows fall the same way on a turned piece', () => {
+  const d = B.defineDrawing({ id: 'turned', name: 'T', material: 'x', palettes: B.getCharacter('croa').palettes, feet: false, draw: () => ({ turn: 90, around: [50, 50], in: { d: B.rect(40, 40, 20, 20), fill: '#ff0000', shadow: [0, 2, 0.5] } }) });
+  assert.match(B.renderStill(d, {}), /translate\(2 -?0\)/);
 });
 test('statuses become activities', () => {
   assert.equal(toActivity('input_required'), 'waiting'); assert.equal(toActivity('COMPLETED'), 'done'); assert.equal(toActivity('whatever'), 'idle');

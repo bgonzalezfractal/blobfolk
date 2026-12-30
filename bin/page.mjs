@@ -7,6 +7,8 @@ process.removeAllListeners('warning');
 process.on('warning', (w) => { if (!/stripTypeScriptTypes/.test(w.message)) console.warn(w.message); });
 
 const here = new URL('.', import.meta.url).pathname;
+/** Characters inside the library import this. It is the same as importing the finished package. */
+const own = resolve(here, '../src/public.ts');
 const data = (js) => `data:text/javascript;base64,${Buffer.from(js).toString('base64')}`;
 
 function locate(from, spec) {
@@ -24,7 +26,7 @@ export async function page(files, { title = 'Characters', reload = false, bare =
     ids.set(file, id);
     let js = readFileSync(file, 'utf8');
     if (extname(file) === '.ts') js = stripTypeScriptTypes(js);
-    js = js.replace(/(\bfrom\s*|\bimport\s*)(['"])(\.[^'"]+)\2/g, (_, a, q, spec) => `${a}${q}${add(locate(file, spec))}${q}`);
+    js = js.replace(/(\bfrom\s*|\bimport\s*)(['"])(\.[^'"]+)\2/g, (_, a, q, spec) => { const at = locate(file, spec); return `${a}${q}${at === own ? 'blobfolk' : add(at)}${q}`; });
     imports[id] = data(js);
     return id;
   };
