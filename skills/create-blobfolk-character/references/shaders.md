@@ -27,6 +27,10 @@ Choose the cheapest technique that gives the material. Read the closest finished
 | Clouds, smoke, foam | soft union of balls, noise at the edge, alpha from the closest approach | `nube.ts` |
 | Folded paper, low poly, crystal | a short list of triangles, depth sorted | `pliego.ts` |
 | Lights, dots, stitches, beads | solve the curves directly, no marching | `chispa.ts` |
+| Wire, rope, tubes, polished metal | the same, with a reflection that runs along the curve | `muelle.ts` |
+| Wax, skin, anything light enters | march, and add light that fades with depth from where it enters | `vela.ts` |
+| Fire | 2D shapes with solid colour, so it is seen on white too | `vela.ts` |
+| Pearl, oil, soap | colour from the angle of view, sliding as it turns | `caracol.ts` |
 
 ## Smooth edges with one sample
 

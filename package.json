@@ -63,6 +63,18 @@
       "types": "./dist/characters/pliego.d.ts",
       "default": "./dist/characters/pliego.js"
     },
+    "./vela": {
+      "types": "./dist/characters/vela.d.ts",
+      "default": "./dist/characters/vela.js"
+    },
+    "./caracol": {
+      "types": "./dist/characters/caracol.d.ts",
+      "default": "./dist/characters/caracol.js"
+    },
+    "./muelle": {
+      "types": "./dist/characters/muelle.d.ts",
+      "default": "./dist/characters/muelle.js"
+    },
     "./cometa": {
       "types": "./dist/borders/cometa.d.ts",
       "default": "./dist/borders/cometa.js"

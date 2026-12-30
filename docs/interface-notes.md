@@ -19,5 +19,8 @@ What makes each character look at home. A starting point for the theme work in C
 | **Pila** | neutral grey, one shade apart from the card | one soft shadow from the upper left | 8 to 12 px | even, exact alignment | 200 ms, crisp, stops dead |
 | **Nube** | a clear sky tint, never pure white | open and bright, no boxes near it | round | lots of empty space, it floats | slow drifts, things fade in |
 | **Pliego** | a plain desk colour that contrasts with its paper | one hard-edged light, small shadow | 2 to 6 px, or a cut corner | tidy, like sheets on a table | short folds and slides, under 200 ms |
+| **Vela** | a warm tint, or dark: she is a light source | only hers; keep other glows off | 12 to 20 px | leave air above for the flame | slow fades, like a room dimming |
+| **Caracol** | a plain pale tint, no patterns: the shell is the pattern | one soft window light | round | wide more than tall | unhurried, one thing after the other |
+| **Muelle** | neutral grey or white, like a workbench | one hard light, small shadow | 4 to 8 px | room above for the jump | quick, with one overshoot |
 
 **What feels old in the current themes next to them:** thin borders around everything, many small grey labels, and pictures as decoration at the top of each page. One character on a colour field can take the place of the header picture.
