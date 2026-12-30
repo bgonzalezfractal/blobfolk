@@ -33,6 +33,8 @@ To be credited in the gallery, add your GitHub user name next to `material`:
   author: 'your-name',
 ```
 
+For a **border**, use `npm run add aro -- --border`. It goes in `src/borders/`, and its guide is [Making a border](docs/new-border.md).
+
 ## 3. Check it
 
 ```sh

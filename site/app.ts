@@ -11,9 +11,9 @@ const anyName = () => `${NAMES[Math.floor(Math.random() * NAMES.length)]}-${Math
 
 /** Every `.c` is one character, described by its data attributes. */
 function wake(el: HTMLElement): CharacterHandle {
-  const { is, seed, preset, activity, feeling } = el.dataset;
+  const { is, seed, preset, activity, feeling, motion } = el.dataset;
   el.replaceChildren();
-  const handle = mount(el, { is: is!, seed: seed || undefined, preset, activity: activity as Activity, feeling: feeling as Feeling });
+  const handle = mount(el, { is: is!, seed: seed || undefined, preset, activity: activity as Activity, feeling: feeling as Feeling, ...(motion === 'hover' ? { motion, trigger: 'figure' } : {}) });
   handles.set(el, handle);
   return handle;
 }
@@ -73,3 +73,5 @@ const theme = one('.theme')!, root = document.documentElement;
 const label = () => { theme.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark'; };
 theme.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('theme', root.dataset.theme); } catch { /* private window */ } label(); });
 theme.hidden = false; label();
+const crowd = one('#community');
+if (crowd) void import('./community').then((m) => m.community(crowd));

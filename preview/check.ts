@@ -15,6 +15,7 @@ export function sheet(def: CharacterDefinition, view: string, o: { bg?: string[]
   document.body.style.cssText = 'margin:0;font:12px system-ui;background:#fff';
   const r = document.getElementById('r')!, bgs = o.bg ?? ['#ffffff'], seed = o.seed, name = view.split(':')[0]!;
   const cell = o.cell ?? (WIDE.includes(name) ? 220 : SMALL.includes(name) ? 146 : name === 'seeds' ? 132 : 165);
+  engine.software = true;
   if (!engine.ready(def, true)) throw new Error('The shader does not compile');
   const base = createLook(def, seed ? { seed } : {});
   const box = (text: string, bg: string, size: number) => { const d = document.createElement('div'); d.style.cssText = `width:${size}px;background:${bg};color:${bg === '#111' || bg.startsWith('#0') || bg.startsWith('#1') ? '#ddd' : '#333'};text-align:center;padding-bottom:4px`; const h = document.createElement('div'); h.style.cssText = `width:${size}px;height:${size}px;display:grid;place-items:center`; d.append(h, text); r.append(d); return h; };
@@ -40,6 +41,7 @@ export interface Report { problems: string[]; warnings: string[]; notes: string[
 /** What a program can tell. Whether it is beautiful still needs eyes. */
 export function audit(def: CharacterDefinition): Report {
   const out: Report = { problems: [], warnings: [], notes: [] }, canvas = document.createElement('canvas'), target = canvas.getContext('2d', { willReadFrequently: true })!;
+  engine.software = true;
   if (!engine.ready(def, true)) { out.problems.push('The shader does not compile. The browser message is above'); return out; }
   const pixels = 104;
   const paint = (look: Look, frame: Frame) => { engine.render([{ def, look, colors: lookColors(look), frame, pixels, target }]); return target.getImageData(0, 0, pixels, pixels).data; };
@@ -68,8 +70,8 @@ export function audit(def: CharacterDefinition): Report {
 
   // Every state looks like itself
   const base = createLook(def), frames = T.ACTIVITIES.map((a) => paint(base, pose(base, a, 'neutral')).slice());
-  T.ACTIVITIES.forEach((a, i) => T.ACTIVITIES.forEach((b, j) => { if (j > i && differ(frames[i]!, frames[j]!) < 9) out.warnings.push(`"${a}" and "${b}" look almost the same`); }));
-  const calm = frames[0]!; for (const f of T.FEELINGS) if (f !== 'neutral' && differ(calm, paint(base, pose(base, 'idle', f))) < 4) out.warnings.push(`"${f}" can hardly be told from neutral`);
+  if (def.kind !== 'border') T.ACTIVITIES.forEach((a, i) => T.ACTIVITIES.forEach((b, j) => { if (j > i && differ(frames[i]!, frames[j]!) < 9) out.warnings.push(`"${a}" and "${b}" look almost the same`); }));
+  const calm = frames[0]!; if (def.kind !== 'border') for (const f of T.FEELINGS) if (f !== 'neutral' && differ(calm, paint(base, pose(base, 'idle', f))) < 4) out.warnings.push(`"${f}" can hardly be told from neutral`);
   const early = paint(base, pose(base, 'idle', 'neutral', 1)).slice(); if (differ(early, paint(base, pose(base, 'idle', 'neutral', 2.4))) < 0.4) out.warnings.push('Idle does not move');
 
   // Seeds: more than a change of colour
@@ -92,7 +94,7 @@ export function audit(def: CharacterDefinition): Report {
     if (/<script|\bon\w+=|(?:href|src)\s*=\s*["'](?!#)/i.test(svg)) out.problems.push('The still has scripts or loads something from outside');
     if (new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')) out.problems.push(`The still is not valid SVG: ${activity} (${l.seed}) at ${size} px`);
   }
-  const stills = new Set(T.ACTIVITIES.map((activity) => stillFrom(def, base, lookColors(base), { activity, size: 96 }).replace(/bf[0-9a-z]+/g, ''))); if (stills.size < 8) out.warnings.push(`The still shows only ${stills.size} of the 8 activities`);
+  const stills = new Set(T.ACTIVITIES.map((activity) => stillFrom(def, base, lookColors(base), { activity, size: 96 }).replace(/bf[0-9a-z]+/g, ''))); if (stills.size < 8 && def.kind !== 'border') out.warnings.push(`The still shows only ${stills.size} of the 8 activities`);
   out.problems = [...new Set(out.problems)];
 
   // Cost. Reading a pixel makes the GPU finish

@@ -4,7 +4,8 @@ import { getCharacter, loadCharacter, type CharacterSource } from './define';
 import { engine, type Client, type Colors, type Job } from './engine';
 import { BLEED } from './glsl';
 import { createLook, type LookOptions } from './look';
-import { lookColors, stillFrom } from './still';
+import { watchHover, type Trigger } from './hover';
+import { lookColors, pictureFrom, STAGE, stillFrom } from './still';
 import type { Activity, CharacterDefinition, Feeling, Gesture, Look } from './types';
 
 export type Gaze = 'pointer' | 'none' | Element | { x: number; y: number } | null;
@@ -20,8 +21,14 @@ export interface CharacterOptions extends LookOptions {
   voice?: number | (() => number);
   /** Any CSS colour, `var(--x)` included. The CSS variables --blob-a, --blob-b, --blob-c and --blob-ink also work. */
   colors?: Partial<Colors>;
-  /** `auto` moves unless the person asked for less motion. `still` never does. `hover` only under the pointer. */
+  /** `auto` moves unless the person asked for less motion. `still` never does. `hover` only under the pointer: the one for long lists. */
   motion?: 'auto' | 'still' | 'hover' | 'always';
+  /** With `motion="hover"`, what has to be under the pointer: an element, or a selector for the closest parent, such as `.row`. Default: itself. */
+  trigger?: Trigger;
+  /** With `motion="hover"`, moves while true, whatever the pointer does. For someone who is speaking, or for touch screens. */
+  active?: boolean;
+  /** Address of a picture to show while it does not move, made with `snapshot()`. Default: its SVG drawing. */
+  picture?: string;
   /** Text for screen readers. `true` writes the state. Without it the character is decorative. */
   label?: string | boolean;
 }
@@ -38,6 +45,7 @@ export const labelFor = (label: string | boolean | undefined, activity: Activity
 const pointer = { x: 0, y: 0, seen: false };
 let shared = false, reduced: MediaQueryList | null = null;
 const mounted = new Set<() => void>();
+let names = 0;
 function listen() {
   if (shared) return;
   shared = true;
@@ -45,7 +53,40 @@ function listen() {
   document.documentElement.addEventListener('pointerleave', () => { pointer.seen = false; });
   reduced = matchMedia('(prefers-reduced-motion: reduce)');
   reduced.addEventListener('change', () => mounted.forEach((f) => f()));
+  // The page moved to a screen with another pixel density
+  const dense = () => { matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { mounted.forEach((f) => f()); dense(); }, { once: true }); };
+  dense();
 }
+
+// Reading the page after writing to it makes the browser lay it out again. With a list of 200 that is 200 times,
+// so everything mounted together reads first and writes after.
+interface Turn { read(): void; write(): void }
+const turns = new Set<Turn>();
+function plan(t: Turn) {
+  if (!turns.size) queueMicrotask(() => { const all = [...turns]; turns.clear(); for (const x of all) x.read(); for (const x of all) x.write(); });
+  turns.add(t);
+}
+interface Seen { visible(on: boolean): void; size(px: number): void }
+const seen = new WeakMap<Element, Seen>();
+let sight: IntersectionObserver | null = null, ruler: ResizeObserver | null = null;
+function observe(el: Element, s: Seen) {
+  sight ??= new IntersectionObserver((all) => { for (const e of all) seen.get(e.target)?.visible(e.isIntersecting); }, { rootMargin: '80px' });
+  ruler ??= new ResizeObserver((all) => { for (const e of all) seen.get(e.target)?.size(e.contentRect.width); });
+  seen.set(el, s); sight.observe(el); ruler.observe(el);
+}
+// In a list that flies by, hundreds of stills per second would be drawn for nobody. The first screen is drawn at once;
+// after that they come at a steady pace, the newest first, and the ones that already left never are.
+const PACE = 60, BURST = 48;
+const waiting = new Set<() => void>();
+let tokens = BURST, filled = 0, pacing = 0;
+function paced(draw: () => void) { waiting.delete(draw); waiting.add(draw); if (!pacing) deal(); }
+function deal() {
+  const now = performance.now();
+  pacing = 0; tokens = Math.min(BURST, tokens + ((now - filled) * PACE) / 1000); filled = now;
+  for (const draw of [...waiting].reverse()) { if (tokens < 1) break; tokens--; waiting.delete(draw); draw(); }
+  if (waiting.size) pacing = requestAnimationFrame(deal);
+}
+const FADE = 140;
 
 let probe: CanvasRenderingContext2D | null = null;
 /** Any CSS colour to #rrggbb, using the browser itself. */
@@ -67,19 +108,19 @@ function resolveColor(css: string, el: Element): string | undefined {
 export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHandle {
   listen();
   let o: CharacterOptions = { ...initial }, def: CharacterDefinition | undefined, look: Look | null = null, actor: Actor | null = null, colors: Colors | null = null;
-  let dead = false, hovered = false, box: DOMRect | null = null, lookKey = '', workTimer = 0, shown: Activity = o.activity ?? 'idle', stillKey = '';
+  let dead = false, hovered = false, lookKey = '', workTimer = 0, fadeTimer = 0, poseTimer = 0, shown: Activity = o.activity ?? 'idle', stillKey = '';
+  let canvas: HTMLCanvasElement | null = null, target: CanvasRenderingContext2D | null = null, live = false, measured = false;
+  let over: Partial<Colors> = {}, flat = true, loose = false, badPicture = '', hover: ReturnType<typeof watchHover> | null = null, hoverOf: Trigger | undefined;
+  const name = `-${(names++).toString(36)}`;
   const own = !host.querySelector('[data-blobfolk-still]');
   const still = host.querySelector<HTMLElement>('[data-blobfolk-still]') ?? document.createElement('span');
+  /** React draws its own still, except in hover mode: there it leaves it to us. */
+  const mine = own || still.dataset.blobfolkStill === 'auto';
   if (own) { still.setAttribute('data-blobfolk-still', ''); still.style.cssText = 'display:block;width:100%;height:100%'; host.append(still); }
-  const canvas = document.createElement('canvas'), target = canvas.getContext('2d');
-  canvas.setAttribute('aria-hidden', 'true');
-  const edge = `${((1 - BLEED) / 2) * 100}%`;
-  canvas.style.cssText = `position:absolute;left:${edge};top:${edge};width:${BLEED * 100}%;height:${BLEED * 100}%;max-width:none;pointer-events:none;opacity:0`;
-  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-  if (own && getComputedStyle(host).display === 'inline') host.style.display = 'inline-block';
-  host.append(canvas);
 
   const calm = () => o.motion === 'still' || (o.motion !== 'always' && !!reduced?.matches);
+  /** With `hover`, nothing exists but the still until somebody comes. */
+  const awake = () => o.motion !== 'hover' || (o.active ?? hovered) || !!actor?.busy;
   const goal = (now: DOMRect): Goal | null => {
     const g = o.gaze === undefined ? 'pointer' : o.gaze;
     if (g === 'none' || g === null) return null;
@@ -91,71 +132,137 @@ export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHa
     return { x: dx * k, y: dy * k };
   };
   const pixels = (quality: number) => Math.max(16, Math.min(1400, Math.round((client.size * BLEED * Math.min(devicePixelRatio || 1, 2) * (client.size > 90 ? quality : 1)) / 2) * 2));
+  const play = () => { if (!actor && def && look) { actor = new Actor(def, look); actor.set(shown, o.feeling ?? 'neutral'); } return actor; };
 
   const client: Client = {
-    size: 0, visible: false, fps: 60, last: 0,
+    size: o.size ?? 0, visible: false, fps: 60, last: 0,
     tick(_now, dt, quality) {
-      if (!def || !actor || !colors || !look || !target || client.size < 1 || !engine.ready(def)) return null;
-      box = host.getBoundingClientRect();
+      if (!def || !colors || !look || !target || client.size < 1 || !play()) return null;
+      if (!engine.ready(def)) {
+        // What is drawn may be somebody else by now
+        if (live) { live = false; canvas!.style.opacity = '0'; still.style.visibility = ''; }
+        if (engine.failed(def)) engine.remove(client);
+        return null;
+      }
       const v = typeof o.voice === 'function' ? o.voice() : o.voice;
-      actor.voice = v ?? null;
-      return { def, look, colors, frame: actor.step(dt, goal(box)), pixels: pixels(quality), target };
+      actor!.voice = v ?? null;
+      return { def, look, colors, frame: actor!.step(dt, goal(host.getBoundingClientRect())), pixels: pixels(quality), target };
     },
-    drawn() { reveal(true); if (o.motion === 'hover' && !hovered && !actor?.busy) client.fps = 0; },
+    drawn() { if (!awake()) { if (!fadeTimer) refresh(); } else reveal(); },
   };
-  let live = false;
-  const reveal = (on: boolean) => { if (on !== live) { live = on; canvas.style.opacity = on ? '1' : '0'; still.style.visibility = on ? 'hidden' : ''; } };
 
-  /** One frame without movement. Used for reduced motion, when WebGL is there but motion is not wanted. */
+  const easel = () => {
+    if (canvas) return;
+    canvas = document.createElement('canvas'); target = canvas.getContext('2d');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = `${STAGE};opacity:0`;
+    host.append(canvas);
+  };
+  /** Back to the still alone. */
+  const clear = () => {
+    clearTimeout(fadeTimer); fadeTimer = 0; engine.remove(client); live = false; still.style.visibility = '';
+    if (canvas) { canvas.remove(); canvas.width = canvas.height = 0; canvas = target = null; }
+  };
+  const reveal = () => {
+    if (live || !canvas) return;
+    live = true;
+    if (o.motion !== 'hover') { canvas.style.opacity = '1'; still.style.visibility = 'hidden'; return; }
+    canvas.style.transition = `opacity ${FADE}ms`; canvas.style.opacity = '1';
+    fadeTimer = window.setTimeout(() => { fadeTimer = 0; if (live) still.style.visibility = 'hidden'; }, FADE);
+  };
+  /** The pointer left: melts into the still, then everything it needed to move goes away. */
+  const settle = () => {
+    if (!canvas || !live) { clear(); return; }
+    clearTimeout(fadeTimer); live = false; still.style.visibility = ''; canvas.style.opacity = '0';
+    fadeTimer = window.setTimeout(clear, FADE);
+  };
+
+  /** One frame without movement, for big characters when motion is not wanted. Small ones look the same as their still. */
   const pose = () => {
-    if (!def || !look || !colors || !target || client.size < 1 || !client.visible) return;
-    if (!engine.available) return;
-    if (!engine.ready(def)) { setTimeout(() => { if (!dead) pose(); }, 60); return; }
+    clearTimeout(poseTimer);
+    if (dead || !def || !look || !colors || client.size < 1 || !client.visible || !calm()) return;
+    if (!engine.supported || engine.failed(def)) return;
+    if (!engine.ready(def)) { poseTimer = window.setTimeout(pose, 80); return; }
+    easel();
     const a = new Actor(def, look); a.activity = shown; a.feeling = o.feeling ?? 'neutral';
-    engine.render([{ def, look, colors, frame: a.poster(), pixels: pixels(1), target }]);
-    reveal(true);
+    engine.render([{ def, look, colors, frame: a.poster(), pixels: pixels(1), target: target! }]);
+    canvas!.style.opacity = '1'; still.style.visibility = 'hidden'; live = true;
   };
   const refresh = () => {
-    if (dead || !def || !look) return;
-    if (calm()) { client.fps = 0; engine.remove(client); pose(); return; }
+    if (dead || !def || !look || !colors) return;
+    if (calm()) { engine.remove(client); if (client.size > 90 && !o.picture) pose(); else clear(); return; }
+    if (!awake()) { settle(); return; }
+    if (!engine.supported || engine.failed(def)) { clear(); return; }
+    if (!live && fadeTimer) { clearTimeout(fadeTimer); fadeTimer = 0; if (canvas) reveal(); }
     const top = client.size <= 48 ? 24 : client.size <= 120 ? 40 : 60;
-    client.fps = o.motion === 'hover' && !hovered && live ? 0 : Math.min(top, def.steps ?? 60);
-    if (engine.available) engine.add(client);
+    client.fps = Math.min(top, def.steps ?? 60);
+    easel(); engine.add(client);
   };
-  const drawStill = () => {
-    if (!own || !def || !look || !colors) return;
-    const key = [def.id, lookKey, shown, o.feeling, o.size, JSON.stringify(colors)].join('|');
+  const lost = () => { clear(); poseTimer = window.setTimeout(refresh, 600); };
+
+  const paint = () => {
+    if (dead || !def || !look || !colors) return;
+    const picture = o.picture && o.picture !== badPicture ? o.picture : '', key = [def.id, lookKey, shown, o.feeling, o.size, picture, JSON.stringify(colors)].join('|');
     if (key === stillKey) return;
     stillKey = key;
-    still.innerHTML = stillFrom(def, look, colors, { activity: shown, feeling: o.feeling, size: o.size });
+    still.innerHTML = picture ? pictureFrom(picture) : stillFrom(def, look, colors, { activity: shown, feeling: o.feeling, size: o.size, unique: name });
+    dress();
+  };
+  const drawStill = () => {
+    if (!mine) return;
+    // Someone who changes is on screen already. Only newcomers wait their turn.
+    if (o.motion === 'hover' && !stillKey) paced(paint); else paint();
+  };
+  // Written as an attribute, a strict security policy may ignore it.
+  const dress = () => { const img = still.querySelector('img'); if (img) img.style.cssText = STAGE; return img; };
+  const broken = () => { badPicture = o.picture ?? ''; if (mine) paint(); else if (def && look && colors) still.innerHTML = stillFrom(def, look, colors, { activity: shown, feeling: o.feeling, size: o.size, unique: name }); };
+  still.addEventListener('error', broken, true);
+  if (!own) { const img = dress(); if (img?.complete && !img.naturalWidth) setTimeout(broken); }
+
+  const turn: Turn = {
+    read() {
+      if (dead) return;
+      const css = getComputedStyle(host); over = {};
+      flat = css.position === 'static'; loose = css.display === 'inline';
+      for (const k of ['a', 'b', 'c', 'ink'] as const) { const raw = o.colors?.[k] ?? css.getPropertyValue(`--blob-${k}`), c = raw && resolveColor(raw, host); if (c) over[k] = c; }
+      if (o.motion !== 'hover') { hover?.stop(); hover = null; hovered = false; }
+      else if (!hover || hoverOf !== o.trigger) { hover?.stop(); hovered = false; hoverOf = o.trigger; hover = watchHover(host, o.trigger, (on) => { hovered = on; refresh(); engine.wake(); }); hover.look(); }
+    },
+    write() {
+      if (dead) return;
+      if (flat) host.style.position = 'relative';
+      if (own) {
+        if (loose) host.style.display = 'inline-block';
+        if (o.size !== undefined) host.style.width = host.style.height = `${o.size}px`;
+        const text = labelFor(o.label, shown);
+        if (text) { host.setAttribute('role', 'img'); host.setAttribute('aria-label', text); host.removeAttribute('aria-hidden'); } else { host.removeAttribute('role'); host.removeAttribute('aria-label'); host.setAttribute('aria-hidden', 'true'); }
+      }
+      if (!def || !look) return;
+      colors = lookColors(look, over);
+      actor?.set(shown, o.feeling ?? 'neutral');
+      drawStill(); refresh();
+      if (o.motion === 'hover' && !calm() && engine.supported) void engine.prepare(def);
+    },
   };
   const apply = () => {
     if (dead) return;
-    if (o.size !== undefined && own) { host.style.width = host.style.height = `${o.size}px`; }
-    if (own) {
-      const text = labelFor(o.label, shown);
-      if (text) { host.setAttribute('role', 'img'); host.setAttribute('aria-label', text); host.removeAttribute('aria-hidden'); } else { host.removeAttribute('role'); host.removeAttribute('aria-label'); host.setAttribute('aria-hidden', 'true'); }
+    if (def) {
+      const key = JSON.stringify([def.id, o.seed, o.preset, o.palette, o.traits]);
+      if (key !== lookKey || !look) { lookKey = key; look = createLook(def, o); const time = actor?.time; actor = null; if (time) play()!.time = time; }
     }
-    if (!def) return;
-    const key = JSON.stringify([def.id, o.seed, o.preset, o.palette, o.traits]);
-    if (key !== lookKey || !look) { lookKey = key; look = createLook(def, o); const time = actor?.time; actor = new Actor(def, look); actor.set(shown, o.feeling ?? 'neutral'); if (time) actor.time = time; }
-    const css = getComputedStyle(host), over: Partial<Colors> = {};
-    for (const k of ['a', 'b', 'c', 'ink'] as const) { const raw = o.colors?.[k] ?? css.getPropertyValue(`--blob-${k}`), c = raw && resolveColor(raw, host); if (c) over[k] = c; }
-    colors = lookColors(look, over);
-    actor!.set(shown, o.feeling ?? 'neutral');
-    drawStill(); refresh();
+    plan(turn);
   };
 
-  const seen = new IntersectionObserver((e) => { client.visible = e[e.length - 1]!.isIntersecting; if (client.visible) { client.last = 0; engine.wake(); if (calm()) pose(); } }, { rootMargin: '80px' });
-  const measured = new ResizeObserver(() => { const r = host.getBoundingClientRect(), was = client.size; client.size = host.clientWidth || r.width; if (was !== client.size) refresh(); });
-  const enter = () => { hovered = true; if (o.motion === 'hover') { refresh(); engine.wake(); } }, leave = () => { hovered = false; };
-  host.addEventListener('pointerenter', enter); host.addEventListener('pointerleave', leave);
-  client.size = host.clientWidth; seen.observe(host); measured.observe(host); mounted.add(refresh);
+  observe(host, {
+    visible(on) { client.visible = on; if (on) { client.last = 0; engine.wake(); if (calm()) refresh(); } },
+    size(px) { const was = client.size; client.size = px; if (!measured) { measured = true; if (!hovered) hover?.look(); } if (was !== px) refresh(); },
+  });
+  mounted.add(refresh); engine.onLost.add(lost);
 
   const find = () => {
     const want = o.is; def = getCharacter(want); look = null;
-    if (def) apply();
-    else { reveal(false); apply(); loadCharacter(want).then((d) => { if (!dead && o.is === want) { def = d; apply(); } }, (e: unknown) => console.error(e)); }
+    if (!def) { clear(); loadCharacter(want).then((d) => { if (!dead && o.is === want) { def = d; apply(); } }, (e: unknown) => console.error(e)); }
+    apply();
   };
   find();
 
@@ -170,8 +277,28 @@ export function mount(host: HTMLElement, initial: CharacterOptions): CharacterHa
       if (o.is !== before.is) find(); else apply();
       engine.wake();
     },
-    gesture(name) { if (calm()) return; actor?.play(name); refresh(); if (actor?.busy && client.fps === 0) client.fps = 60; engine.wake(); },
+    gesture(name) { if (calm()) return; play()?.play(name); refresh(); engine.wake(); },
     get look() { return look; },
-    destroy() { dead = true; clearTimeout(workTimer); engine.remove(client); mounted.delete(refresh); seen.disconnect(); measured.disconnect(); host.removeEventListener('pointerenter', enter); host.removeEventListener('pointerleave', leave); canvas.remove(); still.style.visibility = ''; if (own) still.remove(); },
+    destroy() {
+      dead = true; waiting.delete(paint); clearTimeout(workTimer); clearTimeout(poseTimer); clear(); hover?.stop(); still.removeEventListener('error', broken, true);
+      mounted.delete(refresh); engine.onLost.delete(lost); sight?.unobserve(host); ruler?.unobserve(host); if (own) still.remove();
+    },
   };
+}
+
+/** Does the slow first-time work of these characters or borders while the page is quiet: download, compile, first drawing. */
+export async function prepare(...is: CharacterSource[]): Promise<void> {
+  await Promise.all(is.map(async (x) => { const d = await loadCharacter(x); if (engine.supported) await engine.prepare(d); }));
+}
+
+/**
+ * A picture of one real frame, to keep on your server and pass as `picture`. It covers a little more than the box, like the live one.
+ * Give `size` in real pixels: 96 looks sharp at 48.
+ */
+export async function snapshot(is: CharacterSource, o: LookOptions & { activity?: Activity; feeling?: Feeling; size?: number; colors?: Partial<Colors>; type?: string; quality?: number } = {}): Promise<Blob> {
+  const def = await loadCharacter(is), look = createLook(def, o), canvas = document.createElement('canvas'), target = canvas.getContext('2d');
+  if (!target || !engine.ready(def, true)) throw new Error('blobfolk: this browser cannot draw it. Use renderStill() instead');
+  const a = new Actor(def, look); a.activity = o.activity ?? 'idle'; a.feeling = o.feeling ?? 'neutral';
+  engine.render([{ def, look, colors: lookColors(look, o.colors), frame: a.poster(), pixels: Math.round((o.size ?? 96) * BLEED), target }]);
+  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('blobfolk: the browser could not make the picture'))), o.type ?? 'image/webp', o.quality ?? 0.85));
 }

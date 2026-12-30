@@ -92,6 +92,8 @@ export interface StillInput {
 }
 
 export interface CharacterDefinition {
+  /** `border` goes around a picture. Made with defineBorder(). */
+  kind?: 'character' | 'border';
   id: string;
   name: string;
   /** One line: what it is made of. */

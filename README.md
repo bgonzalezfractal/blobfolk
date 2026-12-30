@@ -50,6 +50,8 @@ agent.gesture('celebrate')
 | `colors` | `{ a, b, c, ink }`, any CSS colour, or the variables `--blob-a` `--blob-b` `--blob-c` `--blob-ink` |
 | `label` | decorative by default. `label` announces the state |
 
+**In a chat or a community:** `<Border is="hiedra" seed={user.id} trigger=".row"><img … /></Border>` puts a living border around a profile picture, and `<Name seed={user.id} trigger=".row">` colours the name. They move only when the row is under the pointer, and at rest nothing runs. Borders: `cometa` light, `hiedra` leaves, `trenza` cord. [How to use them](https://bgonzalezfractal.github.io/blobfolk/docs/communities.html), or make one with `npx blobfolk new <name> --border`.
+
 **On a server, in an email, as a favicon:** `import 'blobfolk/gota'`, then `renderStill('gota', { seed, activity, size: 32 })` gives an SVG. With React, that same import puts the still in the server HTML.
 
 **From an agent's status:** `toActivity('input_required')` and `chatActivity(chat)` in `blobfolk/agents`. `expressTool` lets the model show a feeling by itself.
@@ -90,7 +92,7 @@ Open a pull request with your character: `npm run add <name>` prepares everythin
 ## Good to know
 
 - One WebGL context for the whole page, however many characters. Nothing is drawn offscreen or in a hidden tab.
-- With reduced motion, or without WebGL, a still pose shows the state.
+- With reduced motion, or without a graphics card, a still pose shows the state.
 - No `eval`, workers or network requests.
 
 Ideas about separating feeling from activity come from [visi](https://github.com/joshkim456/visi). No code is shared.

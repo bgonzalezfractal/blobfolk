@@ -25,11 +25,11 @@ import 'blobfolk/gota'
 
 ## When movement is not wanted
 
-If the person asked their system for less motion, the character holds a pose for each state. Without WebGL, the SVG is used. You can also choose:
+If the person asked their system for less motion, the character holds a pose for each state. Without WebGL, or without a graphics card, the SVG is used. You can also choose:
 
 | `motion` | |
 |---|---|
 | `auto` | Moves, unless the person asked for less motion |
 | `still` | Never moves |
-| `hover` | Moves only under the pointer |
+| `hover` | Moves only under the pointer. The one for [long lists](communities.html) |
 | `always` | Always moves |

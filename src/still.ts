@@ -1,6 +1,7 @@
 import { getCharacter, type CharacterSource } from './define';
 import { createLook, hash, type LookOptions } from './look';
 import type { Colors } from './engine';
+import { BLEED } from './glsl';
 import type { Activity, CharacterDefinition, Feeling, Look } from './types';
 
 export interface StillOptions extends LookOptions {
@@ -18,13 +19,18 @@ export const lookColors = (look: Look, over?: Partial<Colors>): Colors => {
 };
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function stillFrom(def: CharacterDefinition, look: Look, colors: Colors, o: { activity?: Activity | undefined; feeling?: Feeling | undefined; size?: number | undefined; label?: string | undefined } = {}): string {
+export function stillFrom(def: CharacterDefinition, look: Look, colors: Colors, o: { activity?: Activity | undefined; feeling?: Feeling | undefined; size?: number | undefined; label?: string | undefined; unique?: string | undefined } = {}): string {
   const activity = o.activity ?? 'idle', feeling = o.feeling ?? 'neutral', tiny = o.size !== undefined && o.size <= 24;
-  const uid = `bf${hash([def.id, look.seed, activity, feeling, tiny, ...Object.values(colors), ...Object.values(look.traits)].join('|')).toString(36)}`;
+  const uid = `bf${hash([def.id, look.seed, activity, feeling, tiny, ...Object.values(colors), ...Object.values(look.traits)].join('|')).toString(36)}${o.unique ?? ''}`;
   const size = o.size === undefined ? 'width="100%" height="100%"' : `width="${o.size}" height="${o.size}"`;
   const a11y = o.label ? `role="img" aria-label="${escape(o.label)}"` : 'aria-hidden="true"';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" ${size} overflow="visible" display="block" ${a11y}>${def.still({ look, colors, traits: look.traits, activity, feeling, tiny, uid })}</svg>`;
 }
+
+/** The picture covers the whole stage, like the live canvas. */
+export const STAGE = `position:absolute;left:${(1 - BLEED) * 50}%;top:${(1 - BLEED) * 50}%;width:${BLEED * 100}%;height:${BLEED * 100}%;max-width:none;pointer-events:none`;
+/** A picture the app made before with `snapshot()`. */
+export const pictureFrom = (url: string) => `<img alt="" draggable="false" src="${escape(url)}" style="${STAGE}">`;
 
 /** The character as an SVG string: for servers, email, social cards, favicons and logos. */
 export function renderStill(is: CharacterSource, options: StillOptions = {}): string {

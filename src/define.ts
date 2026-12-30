@@ -4,7 +4,7 @@ import { ACTIVITIES, CHANNELS, FEELINGS, GESTURES, type CharacterDefinition } fr
 export type CharacterSource = CharacterDefinition | string;
 type Loader = () => Promise<unknown>;
 const defined = new Map<string, CharacterDefinition>();
-const loaders = new Map<string, Loader>();
+const loaders = new Map<string, Loader>(), lazyBorders = new Set<string>();
 
 /**
  * Checks a character and makes it available by name: after this runs, `is="its-id"` works everywhere.
@@ -33,7 +33,7 @@ export function defineCharacter<const D extends CharacterDefinition>(def: D): D 
 }
 
 /** Makes a character available by name without downloading it until it is used. */
-export function registerLazy(id: string, load: Loader): void { loaders.set(id, load); }
+export function registerLazy(id: string, load: Loader, kind: 'character' | 'border' = 'character'): void { loaders.set(id, load); if (kind === 'border') lazyBorders.add(id); }
 
 /** The definition, if it is already here. */
 export function getCharacter(source: CharacterSource): CharacterDefinition | undefined {
@@ -44,8 +44,12 @@ export async function loadCharacter(source: CharacterSource): Promise<CharacterD
   if (ready) return ready;
   await loaders.get(source as string)?.();
   const def = getCharacter(source);
-  if (!def) throw new Error(`blobfolk: unknown character "${source}". Import its file, or use one of: ${characterIds().join(', ')}`);
+  if (!def) throw new Error(`blobfolk: unknown character "${source}". Import its file, or use one of: ${[...characterIds(), ...borderIds()].join(', ')}`);
   return def;
 }
 /** Every name that `is` accepts right now. */
-export const characterIds = (): string[] => [...new Set([...loaders.keys(), ...defined.keys()])];
+export const characterIds = (): string[] => ids().filter((id) => !isBorder(id));
+/** The ones that go around a picture. */
+export const borderIds = (): string[] => ids().filter(isBorder);
+const ids = () => [...new Set([...loaders.keys(), ...defined.keys()])];
+const isBorder = (id: string) => lazyBorders.has(id) || defined.get(id)?.kind === 'border';

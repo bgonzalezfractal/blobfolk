@@ -16,17 +16,20 @@ The names are the same in React, HTML and JavaScript. The only exception is the 
 | `voice` | 0 to 1, or a function that returns it | improvised |
 | `colors` | `{ a, b, c, ink }`. In HTML, use the CSS variables | from the seed |
 | `motion` | `auto`, `still`, `hover`, `always` | `auto` |
+| `trigger` | with `motion="hover"`, what has to be under the pointer: an element, or a selector for the closest parent | itself |
+| `active` | with `motion="hover"`, `true` moves it without the pointer | |
+| `picture` | a picture for when it does not move, made with `snapshot()` | its SVG drawing |
 | `label` | text for screen readers, or `true` to announce the state | decorative |
 
 ## Entry points
 
 | Import | What it has |
 |---|---|
-| `blobfolk` | `mount`, `renderStill`, `describe`, `defineCharacter` |
-| `blobfolk/react` | `Character` |
-| `blobfolk/element` | registers `<blob-folk>` |
+| `blobfolk` | `mount`, `mountName`, `renderStill`, `snapshot`, `prepare`, `describe`, `defineCharacter`, `defineBorder` |
+| `blobfolk/react` | `Character`, `Border`, `Name` |
+| `blobfolk/element` | registers `<blob-folk>` and `<blob-name>` |
 | `blobfolk/agents` | `toActivity`, `chatActivity`, `expressTool` |
-| `blobfolk/gota` and so on | one character, loaded right away |
+| `blobfolk/gota` and so on | one character or border, loaded right away |
 
 Characters are downloaded only when they are used.
 

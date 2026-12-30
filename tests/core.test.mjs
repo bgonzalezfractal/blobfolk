@@ -6,12 +6,13 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import * as B from '../dist/index.js';
 import { chatActivity, expressTool, toActivity } from '../dist/agents.js';
-import { Character } from '../dist/react.js';
+import { Border, Character, Name } from '../dist/react.js';
 import '../dist/element.js';
 import { lists, roster } from '../tools/add.mjs';
 
 const ids = roster();
 const defs = await Promise.all(ids.map((id) => B.loadCharacter(id)));
+const borders = await Promise.all(roster('borders').map((id) => B.loadCharacter(id)));
 
 test('the same name gives the same character, other names give others', () => {
   for (const d of defs) {
@@ -61,6 +62,16 @@ test('React renders the still on the server, with its size and label', () => {
   const html = renderToString(createElement(Character, { is: 'gota', seed: 'ana', activity: 'waiting', size: 96, label: true }));
   assert.match(html, /<svg/); assert.match(html, /width:96px/); assert.match(html, /aria-label="waiting for you"/);
   assert.match(renderToString(createElement(Character, { is: 'gota' })), /aria-hidden="true"/);
+});
+test('borders: many different ones, at any corner, and React draws them on the server', () => {
+  assert.deepEqual(B.borderIds(), roster('borders')); assert.ok(!B.characterIds().includes('hiedra'));
+  for (const d of borders) {
+    assert.ok(d.palettes.length >= 8 && Object.keys(d.presets).length >= 5, d.id);
+    assert.ok(new Set(Array.from({ length: 200 }, (_, i) => B.renderStill(d, { seed: `u${i}` }))).size >= 190, d.id);
+    for (const corner of [0, 0.4, 1]) for (const size of [16, 40]) assert.doesNotMatch(B.renderStill(d, { seed: 'ana', traits: { corner }, size }), /NaN|undefined/);
+  }
+  for (const f of readdirSync('src/borders')) for (const [, from] of readFileSync(`src/borders/${f}`, 'utf8').matchAll(/from '([^']+)'/g)) assert.equal(from, '../public', f);
+  const html = renderToString(createElement(Border, { is: 'hiedra', seed: 'ana', size: 40 }, createElement('img'))); assert.match(html, /<img/); assert.match(html, /<svg/); assert.match(renderToString(createElement(Name, { seed: 'ana' }, 'Ana')), /linear-gradient/);
 });
 test('statuses become activities', () => {
   assert.equal(toActivity('input_required'), 'waiting'); assert.equal(toActivity('COMPLETED'), 'done'); assert.equal(toActivity('whatever'), 'idle');

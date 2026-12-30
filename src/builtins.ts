@@ -9,3 +9,6 @@ registerLazy('tilde', () => import('./characters/tilde'));
 registerLazy('pila', () => import('./characters/pila'));
 registerLazy('nube', () => import('./characters/nube'));
 registerLazy('pliego', () => import('./characters/pliego'));
+registerLazy('cometa', () => import('./borders/cometa'), 'border');
+registerLazy('hiedra', () => import('./borders/hiedra'), 'border');
+registerLazy('trenza', () => import('./borders/trenza'), 'border');

@@ -2,6 +2,7 @@ import { paramNames } from './actor';
 import type { Frame } from './actor';
 import { toRgb } from './color';
 import { BLEED, fragment, VERTEX } from './glsl';
+import { createLook } from './look';
 import type { CharacterDefinition, Look } from './types';
 
 interface Program {
@@ -25,7 +26,11 @@ export interface Client {
 }
 
 const ATLAS = 2048;
+/** Size of the shared canvas while nobody needs more. */
+const SMALL = 256;
 const LEVELS = [1, 0.8, 0.62, 0.48];
+
+const quiet = () => new Promise<void>((r) => { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => r(), { timeout: 1500 }); else setTimeout(r, 60); });
 
 /**
  * One WebGL context for the whole page. Each tick packs every due character into one big canvas, then
@@ -38,41 +43,63 @@ class Engine {
   private programs = new Map<CharacterDefinition, Program>();
   private clients = new Set<Client>();
   private raf = 0;
-  private lost = false;
   private unsupported = false;
   private level = 0;
   private gap = 16;
   private patience = 0;
   private trial: { before: number; frames: number } | null = null;
-  private settled = false;
+  private settledUntil = 0;
   /** Read-only numbers for the preview page and tests. */
   readonly stats = { contexts: 0, clients: 0, drawn: 0, pixels: 0, quality: 1, gap: 16 };
 
+  /** Set to true to draw even without a graphics card. Very slow: for tests and pictures only. */
+  software = false;
+  /** Called when the graphics card drops the page. Everything already drawn is gone. */
+  readonly onLost = new Set<() => void>();
+  private losses: number[] = [];
+  private retryAt = 0;
+  private textures = new Map<CharacterDefinition, Uint8Array>();
+
+  /** There is a context right now. */
   get available(): boolean { return this.start() !== null; }
+  /** There is a context, or there will be one again after a loss. */
+  get supported(): boolean { this.start(); return !this.unsupported; }
 
   private start(): WebGL2RenderingContext | null {
-    if (this.gl || this.unsupported) return this.lost ? null : this.gl;
-    if (typeof document === 'undefined') return null;
+    if (this.gl || this.unsupported) return this.gl;
+    if (typeof document === 'undefined' || performance.now() < this.retryAt) return null;
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 256;
-    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
-    if (!gl) { this.unsupported = true; return null; }
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.programs.clear(); });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(gl); this.wake(); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.wake(); });
-    this.canvas = canvas; this.gl = gl; this.stats.contexts = 1; this.setup(gl);
-    return gl;
-  }
-  private setup(gl: WebGL2RenderingContext) {
+    canvas.width = canvas.height = SMALL;
+    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !this.software });
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    if (!gl || (!this.software && info && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))))) {
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      // Just after a crash the browser may need more than one try.
+      if (this.losses.length && this.losses.length < 5) { this.losses.push(performance.now()); this.retryAt = performance.now() + 1000 * this.losses.length; } else this.unsupported = true;
+      return null;
+    }
+    canvas.addEventListener('webglcontextlost', () => this.drop(canvas));
+    if (!this.listening) { this.listening = true; document.addEventListener('visibilitychange', () => { if (!document.hidden) this.wake(); }); }
+    this.canvas = canvas; this.gl = gl; this.stats.contexts = 1;
     this.parallel = gl.getExtension('KHR_parallel_shader_compile');
     gl.enable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
+    return gl;
+  }
+  private listening = false;
+  /** A context restored after a crash draws, but copying from it gives nothing. So the next one is always new. */
+  private drop(canvas: HTMLCanvasElement) {
+    if (canvas !== this.canvas) return;
+    const now = performance.now();
+    this.canvas = this.gl = null; this.programs.clear(); this.prepared.clear(); this.stats.contexts = 0;
+    this.losses = [...this.losses.filter((t) => now - t < 6e5), now];
+    if (this.losses.length > 5) this.unsupported = true;
+    this.retryAt = now + 400 * this.losses.length;
+    this.onLost.forEach((f) => f());
+    this.wake();
   }
 
   /** For tests: behaves as if the GPU had dropped the page. */
-  loseContext(milliseconds = 500): void {
-    const ext = this.gl?.getExtension('WEBGL_lose_context');
-    ext?.loseContext(); setTimeout(() => ext?.restoreContext(), milliseconds);
-  }
+  loseContext(): void { this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
 
   private compile(def: CharacterDefinition): Program {
     const gl = this.gl!, shader = (type: number, text: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, text); gl.compileShader(s); return s; };
@@ -89,8 +116,9 @@ class Engine {
     if (p.ready || p.failed) return p.ready;
     if (!wait && this.parallel && !gl.getProgramParameter(p.program, this.parallel.COMPLETION_STATUS_KHR)) return false;
     if (!gl.getProgramParameter(p.program, gl.LINK_STATUS)) {
+      if (gl.isContextLost()) return false;
       p.failed = true;
-      if (!gl.isContextLost()) console.error(`blobfolk: the shader of "${def.id}" does not compile\n${p.shaders.map((s) => gl.getShaderInfoLog(s)).join('\n')}${gl.getProgramInfoLog(p.program)}`);
+      console.error(`blobfolk: the shader of "${def.id}" does not compile\n${p.shaders.map((s) => gl.getShaderInfoLog(s)).join('\n')}${gl.getProgramInfoLog(p.program)}`);
       return false;
     }
     const u = (n: string) => gl.getUniformLocation(p.program, n);
@@ -101,7 +129,7 @@ class Engine {
       const { size } = def.texture;
       p.texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, p.texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, def.texture.pixels(size));
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.texture(def));
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     }
@@ -112,6 +140,36 @@ class Engine {
   ready(def: CharacterDefinition, wait = false): boolean {
     if (!this.start()) return false;
     return this.finish(def, this.programs.get(def) ?? this.compile(def), wait);
+  }
+
+  /** Its shader does not compile: it will never be ready. */
+  failed(def: CharacterDefinition): boolean { return this.programs.get(def)?.failed ?? false; }
+  private texture(def: CharacterDefinition): Uint8Array {
+    let t = this.textures.get(def);
+    if (!t) this.textures.set(def, (t = def.texture!.pixels(def.texture!.size)));
+    return t;
+  }
+
+  private prepared = new Map<CharacterDefinition, Promise<void>>();
+  /** Does the slow first-time work while the page is quiet, so the first movement does not wait for it. */
+  prepare(def: CharacterDefinition): Promise<void> {
+    let p = this.prepared.get(def);
+    if (!p) this.prepared.set(def, (p = this.warm(def)));
+    return p;
+  }
+  private async warm(def: CharacterDefinition) {
+    await quiet();
+    if (def.texture) { this.texture(def); await quiet(); }
+    for (let i = 0; i < 200 && this.supported && !this.failed(def); i++) {
+      // The first drawing is what makes the driver finish, so do a very small one.
+      if (this.ready(def)) { await quiet(); if (this.ready(def)) this.first(def); return; }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  }
+  private first(def: CharacterDefinition) {
+    const look = createLook(def), frame = { params: new Float32Array(paramNames(def).length), gazeX: 0, gazeY: 0, time: 0 }, { a, b, c } = look.palette;
+    this.paint({ def, look, colors: { a, b, c, ink: '#000000' }, frame, pixels: 16, target: null as never }, 0, 0);
+    this.gl!.flush();
   }
 
   private paint(job: Job, x: number, y: number) {
@@ -129,8 +187,8 @@ class Engine {
 
   /** Draws jobs whose shaders are ready. Several share each pass. */
   render(jobs: Job[]): void {
-    const gl = this.start(), canvas = this.canvas!;
-    if (!gl || !jobs.length) return;
+    if (!jobs.length || !this.start()) return;
+    const canvas = this.canvas!;
     const sorted = [...jobs].sort((a, b) => b.pixels - a.pixels);
     let batch: { job: Job; x: number; y: number }[] = [], x = 0, y = 0, row = 0, w = 0, h = 0;
     const flush = () => {
@@ -157,16 +215,21 @@ class Engine {
 
   add(client: Client): void { this.clients.add(client); this.wake(); }
   remove(client: Client): void { this.clients.delete(client); }
-  wake(): void { if (!this.raf && typeof requestAnimationFrame !== 'undefined') { this.gap = 16; this.previous = 0; this.raf = requestAnimationFrame(this.loop); } }
+  wake(): void { if (!this.raf && typeof requestAnimationFrame !== 'undefined') { if (this.trial) { this.trial = null; this.level--; } this.patience = 0; this.gap = 16; this.previous = 0; this.raf = requestAnimationFrame(this.loop); } }
 
   private previous = 0;
   private loop = (now: number) => {
     this.raf = 0;
     const active = [...this.clients].filter((c) => c.visible && c.fps > 0);
     this.stats.clients = this.clients.size;
-    if (!active.length || document.hidden) { this.stats.drawn = 0; return; }
+    if (!active.length || document.hidden) {
+      this.stats.drawn = 0;
+      // After a crowd, one character should not carry a big canvas.
+      if (this.canvas && this.canvas.width * this.canvas.height > 4 * SMALL * SMALL) this.canvas.width = this.canvas.height = SMALL;
+      return;
+    }
     this.raf = requestAnimationFrame(this.loop);
-    if (this.lost) return;
+    if (!this.start()) { if (this.unsupported) this.clients.clear(); return; }
     if (this.previous) this.tune(now - this.previous);
     this.previous = now;
     // A page full of characters shares a budget: the ones waiting longest go first.
@@ -191,10 +254,10 @@ class Engine {
   private tune(gap: number) {
     if (gap > 250) return;
     this.gap += (gap - this.gap) * 0.06;
-    if (this.settled) return;
+    if (performance.now() < this.settledUntil) return;
     if (this.trial) {
       if (++this.trial.frames < 60) return;
-      if (this.gap > this.trial.before * 0.9) { this.level--; this.settled = true; }
+      if (this.gap > this.trial.before * 0.9) { this.level--; this.settledUntil = performance.now() + 18e4; }
       this.trial = null; this.patience = 0;
       return;
     }

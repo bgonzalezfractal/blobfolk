@@ -27,17 +27,20 @@ const install = `npm install github:${repo}#${tag}`;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const field = (d) => { const { light, dark } = d.palettes[0].surface; return `--l:${esc(light)};--d:${esc(dark)}`; };
+const borders = [];
+for (const id of roster('borders')) borders.push(await B.loadCharacter(id));
 const SAYS = { waiting: 'needs you' }, says = (a) => SAYS[a] ?? a;
 const c = (d, o = {}) => `<span class="c" data-is="${d.id}"${Object.entries(o).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${B.renderStill(d, o)}</span>`;
 const fig = (d, o, text) => `<figure>${c(d, o)}<figcaption>${esc(text)}</figcaption></figure>`;
 const paint = (code) => esc(code).replace(/(&#34;(?:(?!&#34;|\n).)*&#34;|'[^'\n]*'|`[^`\n]*`)|((?:^|\s)(?:\/\/|#(?=\s)).*$)/gm, (m, s) => `<span class="${s ? 'st' : 'co'}">${m}</span>`);
 const code = (text, attrs = '') => `<div class="code"><pre><code${attrs}>${paint(text)}</code></pre></div>`;
 const chips = (key, items, on, text = (v) => v) => items.map((v) => `<button type="button" data-set="${key}" data-v="${esc(v)}" aria-pressed="${v === on}">${esc(text(v))}</button>`).join('');
+const face = (d, o, letter, text) => `<figure><span class="face"><span class="photo" style="background:hsl(${(letter.charCodeAt(0) * 47) % 360} 42% 46%)">${letter}</span>${c(d, o)}</span><figcaption>${esc(text)}</figcaption></figure>`;
 const author = (d) => (/^[\w-]+$/.test(d.author ?? '') ? d.author : '');
 
 const DOCS = [
   ['docs/start.html', 'Start', 'site/docs/start.md'], ['docs/states.html', 'What it is doing', 'site/docs/states.md'], ['docs/looks.html', 'Looks', 'site/docs/looks.md'],
-  ['docs/stills.html', 'Still images', 'site/docs/stills.md'], ['docs/options.html', 'All options', 'site/docs/options.md'], ['docs/make.html', 'Make a character', 'docs/new-character.md'], ['docs/contribute.html', 'Add it to the library', 'CONTRIBUTING.md'],
+  ['docs/communities.html', 'Communities', 'site/docs/communities.md'], ['docs/stills.html', 'Still images', 'site/docs/stills.md'], ['docs/options.html', 'All options', 'site/docs/options.md'], ['docs/make.html', 'Make a character', 'docs/new-character.md'], ['docs/border.html', 'Make a border', 'docs/new-border.md'], ['docs/contribute.html', 'Add it to the library', 'CONTRIBUTING.md'],
 ];
 const icon = B.renderStill('gota', { size: 24 });
 function page(path, { title, description, body }) {
@@ -49,7 +52,7 @@ function page(path, { title, description, body }) {
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${home}characters.jpg"><meta name="twitter:card" content="summary_large_image">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${up}style.css"><script type="module" src="${up}app.js"></script></head><body>
-<header class="top"><a class="logo" href="${up}index.html">${icon}Blobfolk</a><a href="${up}gallery.html"${on('', path === 'gallery.html' || path.startsWith('characters/'))}>Gallery</a><a href="${up}docs/start.html"${on('', path.startsWith('docs/') && !/make|contribute/.test(path))}>Docs</a><a href="${up}docs/contribute.html"${on('', /make|contribute/.test(path))}>Add yours</a><a href="${github}">GitHub</a><button type="button" class="theme" hidden>Dark</button></header>
+<header class="top"><a class="logo" href="${up}index.html">${icon}Blobfolk</a><a href="${up}gallery.html"${on('', path === 'gallery.html' || path.startsWith('characters/'))}>Gallery</a><a href="${up}docs/start.html"${on('', path.startsWith('docs/') && !/make|border|contribute/.test(path))}>Docs</a><a href="${up}docs/contribute.html"${on('', /make|border|contribute/.test(path))}>Add yours</a><a href="${github}">GitHub</a><button type="button" class="theme" hidden>Dark</button></header>
 <main>${body.replaceAll('{up}', up)}</main>
 <footer><div class="wrap"><p>Blobfolk is open source, under the MIT license.</p><a href="${github}">Code</a><a href="${github}/issues">Report a problem</a><a href="${up}docs/contribute.html">Add your character</a></div></footer></body></html>`);
 }
@@ -61,6 +64,7 @@ cpSync('site/style.css', join(out, 'style.css')); cpSync('docs/characters.jpg', 
 writeFileSync(join(out, 'icon.svg'), B.renderStill('gota', { size: 32 })); writeFileSync(join(out, '.nojekyll'), '');
 await build({ entryPoints: ['site/app.ts'], outdir: out, bundle: true, splitting: true, format: 'esm', target: 'es2022', minify: true, chunkNames: 'chunks/[name]-[hash]' });
 
+const NAMES = ['ana-research', 'support-bot', 'garden-helper', 'invoices', 'night-watch', 'translator', 'code-review', 'librarian', 'scheduler', 'recipes', 'field-notes', 'archivist', 'mentor', 'data-cleaner', 'welcome-desk', 'cartographer', 'proofreader', 'weather'];
 // ---- home
 const first = defs.find((d) => d.id === 'gota') ?? defs[0], NAME = 'garden-helper';
 page('index.html', { description: 'Give your AI agent a living body, drawn in code. It shows when it is thinking, working, waiting for you or done.', body: `
@@ -81,10 +85,15 @@ page('gallery.html', { title: 'Gallery', description: `All the Blobfolk characte
 <div class="wrap part" style="padding-top:2.5rem"><h1>Gallery</h1><p class="lead">Choose one to try its states, looks and code. Or see them all at once:</p>
 <div class="chips" role="group" aria-label="Activity of every character">${B.ACTIVITIES.map((a) => `<button type="button" data-everyone="${a}" aria-pressed="${a === 'idle'}">${says(a)}</button>`).join('')}</div>
 <div class="grid">${defs.map((d) => `<a class="card" href="characters/${d.id}.html" style="${field(d)}">${c(d)}<span><strong>${esc(d.name)}</strong><span>${esc(d.material)}${author(d) ? `, by ${author(d)}` : ''}</span></span></a>`).join('')}
-<a class="card yours" href="docs/contribute.html"><span><strong>Yours</strong><span>Add your character with a pull request</span></span></a></div></div>` });
+<a class="card yours" href="docs/contribute.html"><span><strong>Yours</strong><span>Add your character with a pull request</span></span></a></div></div>
+<section class="wrap part"><h2>Borders</h2><p class="lead">For profile pictures. Each person gets their own, from their name. They move when the pointer is on them.</p>${borders.map((d) => `<h3>${esc(d.name)}, ${esc(d.material)}</h3><div class="faces">${NAMES.slice(0, 12).map((n) => face(d, { seed: n, motion: 'hover' }, n[0].toUpperCase(), n)).join('')}</div>`).join('')}<p><a href="community.html">See them in a community</a>, or <a href="docs/communities.html">read how to use them</a>.</p></section>` });
+
+page('community.html', { title: 'Community', description: 'A made-up community with 50,000 messages, where each member has their own border and name effect.', body: `
+<div class="wrap part" id="community" style="padding-top:2.5rem"><h1>A big community</h1><p class="lead">50,000 made-up messages and 10,000 members, each with their own border and name. Put the pointer on someone, or scroll as fast as you can.</p>
+<div class="chips"><span class="chips" role="group" aria-label="Border">${[['', 'mixed'], ...borders.map((d) => [d.id, d.name])].map(([v, t]) => `<button type="button" data-border="${v}" aria-pressed="${!v}">${esc(t)}</button>`).join('')}</span><button type="button" data-speak aria-pressed="false">Everybody speaks</button></div>
+<div class="community"><div class="messages" tabindex="0" role="region" aria-label="Messages"><div></div></div><div class="members" tabindex="0" role="region" aria-label="Members"><div></div></div></div><p><a href="docs/communities.html">How to do this in your app</a></p></div>` });
 
 // ---- one page for each character
-const NAMES = ['ana-research', 'support-bot', 'garden-helper', 'invoices', 'night-watch', 'translator', 'code-review', 'librarian', 'scheduler', 'recipes', 'field-notes', 'archivist', 'mentor', 'data-cleaner', 'welcome-desk', 'cartographer', 'proofreader', 'weather'];
 defs.forEach((d, i) => {
   const presets = Object.keys(d.presets ?? {}), prev = defs[(i + defs.length - 1) % defs.length], next = defs[(i + 1) % defs.length];
   page(`characters/${d.id}.html`, { title: d.name, description: `${d.name}, a living character for AI agents. Material: ${d.material}. Try its activities, feelings and looks, and copy the code.`, body: `
@@ -106,6 +115,7 @@ ${presets.length ? `<section class="wrap part"><h2>Presets</h2><div class="crowd
 // ---- guides
 const list = (a) => a.map((x) => `\`${x}\``).join(', '), get = (id) => defs.find((d) => d.id === id) ?? defs[0];
 const FILL = {
+  borders: `<div class="faces">${borders.flatMap((d) => NAMES.slice(0, 4).map((n) => face(d, { seed: n, motion: 'hover' }, n[0].toUpperCase(), d.id))).join('')}</div>`,
   install, tag, repo, ids: list(defs.map((d) => d.id)), activityNames: list(B.ACTIVITIES), feelingNames: list(B.FEELINGS), preset: Object.keys(first.presets)[0],
   activities: `<div class="states" style="${field(first)}">${B.ACTIVITIES.map((a) => fig(first, { activity: a }, a)).join('')}</div>`,
   feelings: `<div class="states six" style="${field(get('nube'))}">${B.FEELINGS.map((f) => fig(get('nube'), { feeling: f }, f)).join('')}</div>`,
