@@ -36,13 +36,12 @@ declare class Engine {
     private programs;
     private clients;
     private raf;
-    private lost;
     private unsupported;
     private level;
     private gap;
     private patience;
     private trial;
-    private settled;
+    private settledUntil;
     /** Read-only numbers for the preview page and tests. */
     readonly stats: {
         contexts: number;
@@ -52,15 +51,35 @@ declare class Engine {
         quality: number;
         gap: number;
     };
+    /** Set to true to draw even without a graphics card. Very slow: for tests and pictures only. */
+    software: boolean;
+    /** Called when the graphics card drops the page. Everything already drawn is gone. */
+    readonly onLost: Set<() => void>;
+    private losses;
+    private retryAt;
+    private textures;
+    /** There is a context right now. */
     get available(): boolean;
+    /** There is a context, or there will be one again after a loss. */
+    get supported(): boolean;
     private start;
-    private setup;
+    private listening;
+    /** A context restored after a crash draws, but copying from it gives nothing. So the next one is always new. */
+    private drop;
     /** For tests: behaves as if the GPU had dropped the page. */
-    loseContext(milliseconds?: number): void;
+    loseContext(): void;
     private compile;
     private finish;
     /** False while the shader compiles, or if it cannot. The still stays up meanwhile. */
     ready(def: CharacterDefinition, wait?: boolean): boolean;
+    /** Its shader does not compile: it will never be ready. */
+    failed(def: CharacterDefinition): boolean;
+    private texture;
+    private prepared;
+    /** Does the slow first-time work while the page is quiet, so the first movement does not wait for it. */
+    prepare(def: CharacterDefinition): Promise<void>;
+    private warm;
+    private first;
     private paint;
     /** Draws jobs whose shaders are ready. Several share each pass. */
     render(jobs: Job[]): void;

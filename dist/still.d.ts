@@ -17,7 +17,12 @@ export declare function stillFrom(def: CharacterDefinition, look: Look, colors: 
     feeling?: Feeling | undefined;
     size?: number | undefined;
     label?: string | undefined;
+    unique?: string | undefined;
 }): string;
+/** The picture covers the whole stage, like the live canvas. */
+export declare const STAGE = "position:absolute;left:-15.000000000000002%;top:-15.000000000000002%;width:130%;height:130%;max-width:none;pointer-events:none";
+/** A picture the app made before with `snapshot()`. */
+export declare const pictureFrom: (url: string) => string;
 /** The character as an SVG string: for servers, email, social cards, favicons and logos. */
 export declare function renderStill(is: CharacterSource, options?: StillOptions): string;
 /** Colours for the interface around a character. */

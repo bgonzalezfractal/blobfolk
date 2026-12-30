@@ -1,6 +1,6 @@
 {
   "name": "blobfolk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Living characters for AI agents, drawn in code. One small shader each, no dependencies.",
   "type": "module",
@@ -49,6 +49,18 @@
     "./pliego": {
       "types": "./dist/characters/pliego.d.ts",
       "default": "./dist/characters/pliego.js"
+    },
+    "./cometa": {
+      "types": "./dist/borders/cometa.d.ts",
+      "default": "./dist/borders/cometa.js"
+    },
+    "./hiedra": {
+      "types": "./dist/borders/hiedra.d.ts",
+      "default": "./dist/borders/hiedra.js"
+    },
+    "./trenza": {
+      "types": "./dist/borders/trenza.d.ts",
+      "default": "./dist/borders/trenza.js"
     }
   },
   "bin": {
@@ -61,7 +73,9 @@
     "bin",
     "templates",
     "src/characters",
+    "src/borders",
     "docs/new-character.md",
+    "docs/new-border.md",
     "skills"
   ],
   "sideEffects": [
@@ -69,10 +83,12 @@
     "./dist/react.js",
     "./dist/element.js",
     "./dist/characters/*.js",
+    "./dist/borders/*.js",
     "./dist/chunks/*.js",
     "./src/builtins.ts",
     "./src/element.ts",
-    "./src/characters/*.ts"
+    "./src/characters/*.ts",
+    "./src/borders/*.ts"
   ],
   "peerDependencies": {
     "react": ">=18"

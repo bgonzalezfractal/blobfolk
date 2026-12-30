@@ -10,7 +10,7 @@ const [command, ...args] = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(`--${n}`); if (i < 0) return d; return args.splice(i, 2)[1]; };
 const help = `blobfolk: living characters for AI agents
 
-  blobfolk new <name>                         create <name>.ts from the template
+  blobfolk new <name> [--border]              create <name>.ts from the template: a character, or a border for pictures
   blobfolk preview [files...] [--port 4747]   live page that reloads when you save
   blobfolk check <file> [views...]            automatic checks and pictures of every state (needs Chrome or Edge)
   blobfolk picture <page.html> [--out file]   takes a picture of any local page, for example your sketches
@@ -27,7 +27,7 @@ if (command === 'new') {
   if (!/^[a-z][a-z0-9]*$/.test(name ?? '')) { console.error('Give it a name in lowercase letters, for example: blobfolk new ajolote'); process.exit(1); }
   const file = resolve(`${name}.ts`);
   if (existsSync(file)) { console.error(`${name}.ts already exists`); process.exit(1); }
-  writeFileSync(file, readFileSync(new URL('../templates/character.ts', import.meta.url), 'utf8').replaceAll('mychar', name).replaceAll('MyChar', name[0].toUpperCase() + name.slice(1)));
+  writeFileSync(file, readFileSync(new URL(args.includes('--border') ? '../templates/border.ts' : '../templates/character.ts', import.meta.url), 'utf8').replaceAll('mychar', name).replaceAll('MyChar', name[0].toUpperCase() + name.slice(1)));
   console.log(`Created ${name}.ts\nSee it live: npx blobfolk preview ${name}.ts`);
 } else if (command === 'export') {
   const out = resolve(flag('out', 'characters.html'));

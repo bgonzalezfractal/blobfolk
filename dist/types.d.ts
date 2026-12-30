@@ -95,10 +95,14 @@ export interface StillInput {
     uid: string;
 }
 export interface CharacterDefinition {
+    /** `border` goes around a picture. Made with defineBorder(). */
+    kind?: 'character' | 'border';
     id: string;
     name: string;
     /** One line: what it is made of. */
     material: string;
+    /** Who made it: a GitHub user name, shown in the gallery. */
+    author?: string;
     /**
      * GLSL ES 3.00. Must define `vec4 character(vec2 uv)`: premultiplied colour for a point of the stage.
      * The box asked for by the app is -1..1; the stage goes a little beyond it (see BLEED) for jumps and sparks.

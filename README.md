@@ -6,9 +6,11 @@
 
 > In development. Not on npm yet. Install it from GitHub:
 >
-> `npm install github:bgonzalezfractal/blobfolk#v0.2.0`
+> `npm install github:bgonzalezfractal/blobfolk#v0.3.0`
 
-## See them
+**[See them alive, and read the docs](https://bgonzalezfractal.github.io/blobfolk/)**
+
+## See them on your computer
 
 ```sh
 npm install && npm run build
@@ -48,6 +50,8 @@ agent.gesture('celebrate')
 | `colors` | `{ a, b, c, ink }`, any CSS colour, or the variables `--blob-a` `--blob-b` `--blob-c` `--blob-ink` |
 | `label` | decorative by default. `label` announces the state |
 
+**Around a picture and in a name:** `<Border is="hiedra" seed={user.id}><img … /></Border>` puts a living border around any square or round picture, and `<Name seed={user.id}>` colours a short text. Your app chooses the look, the colours and when they move. By default that is on hover, and at rest nothing runs. Borders: `cometa` light, `hiedra` leaves, `trenza` cord. [How to use them](https://bgonzalezfractal.github.io/blobfolk/docs/borders-and-names.html), or make one with `npx blobfolk new <name> --border`.
+
 **On a server, in an email, as a favicon:** `import 'blobfolk/gota'`, then `renderStill('gota', { seed, activity, size: 32 })` gives an SVG. With React, that same import puts the still in the server HTML.
 
 **From an agent's status:** `toActivity('input_required')` and `chatActivity(chat)` in `blobfolk/agents`. `expressTool` lets the model show a feeling by itself.
@@ -81,10 +85,14 @@ Then ask: *"Make me a character for my bakery's assistant."*
 
 A character runs shader code on the GPU of whoever visits. Only install characters you trust.
 
+### Add it to the library
+
+Open a pull request with your character: `npm run add <name>` prepares everything. The steps, and what gets merged, are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Good to know
 
 - One WebGL context for the whole page, however many characters. Nothing is drawn offscreen or in a hidden tab.
-- With reduced motion, or without WebGL, a still pose shows the state.
+- With reduced motion, or without a graphics card, a still pose shows the state.
 - No `eval`, workers or network requests.
 
 Ideas about separating feeling from activity come from [visi](https://github.com/joshkim456/visi). No code is shared.
