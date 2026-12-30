@@ -1,6 +1,6 @@
 # Making a border
 
-A border goes around a picture that is not yours: a profile photo, a card, a video. It is one file, like a character, but smaller: a shader, some colours and an SVG.
+A border goes around a picture that is not yours: a profile photo, a player, a product. The picture is square or round, never wide. It is one file, like a character, but smaller: a shader, some colours and an SVG.
 
 ```sh
 npx blobfolk new aro --border     # one file, ready to change

@@ -3,7 +3,7 @@
 1. Install the tagged version from GitHub, in the package that draws agents:
 
 ```sh
-pnpm --filter @cos/ui add "github:bgonzalezfractal/blobfolk#v0.2.0"
+pnpm --filter @cos/ui add "github:bgonzalezfractal/blobfolk#v0.3.0"
 ```
 
 It comes already built: no build step, no other packages.

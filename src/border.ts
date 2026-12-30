@@ -41,7 +41,7 @@ const FEELS: Record<Exclude<Feeling, 'neutral'>, PoseFn> = {
 const once = (seconds: number, much: number): { seconds: number; pose: (k: number) => Pose } => ({ seconds, pose: (k) => ({ pulse: sin(k * PI) * much, glow: sin(k * PI) * much * 0.7 }) });
 const MOVES: Record<Gesture, { seconds: number; pose: (k: number) => Pose }> = { nod: once(0.6, 0.5), wave: once(1, 0.8), celebrate: once(1.6, 1) };
 
-/** Something that goes around a picture: a profile photo, a card, a video. It works everywhere a character does. */
+/** Something that goes around a picture: a profile photo, a player, a product. It works everywhere a character does. */
 export function defineBorder(def: BorderDefinition): CharacterDefinition {
   return defineCharacter({
     ...def, kind: 'border',

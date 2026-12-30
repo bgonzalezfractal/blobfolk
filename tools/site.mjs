@@ -40,7 +40,7 @@ const author = (d) => (/^[\w-]+$/.test(d.author ?? '') ? d.author : '');
 
 const DOCS = [
   ['docs/start.html', 'Start', 'site/docs/start.md'], ['docs/states.html', 'What it is doing', 'site/docs/states.md'], ['docs/looks.html', 'Looks', 'site/docs/looks.md'],
-  ['docs/communities.html', 'Communities', 'site/docs/communities.md'], ['docs/stills.html', 'Still images', 'site/docs/stills.md'], ['docs/options.html', 'All options', 'site/docs/options.md'], ['docs/make.html', 'Make a character', 'docs/new-character.md'], ['docs/border.html', 'Make a border', 'docs/new-border.md'], ['docs/contribute.html', 'Add it to the library', 'CONTRIBUTING.md'],
+  ['docs/borders-and-names.html', 'Borders and names', 'site/docs/borders-and-names.md'], ['docs/stills.html', 'Still images', 'site/docs/stills.md'], ['docs/options.html', 'All options', 'site/docs/options.md'], ['docs/make.html', 'Make a character', 'docs/new-character.md'], ['docs/border.html', 'Make a border', 'docs/new-border.md'], ['docs/contribute.html', 'Add it to the library', 'CONTRIBUTING.md'],
 ];
 const icon = B.renderStill('gota', { size: 24 });
 function page(path, { title, description, body }) {
@@ -86,12 +86,12 @@ page('gallery.html', { title: 'Gallery', description: `All the Blobfolk characte
 <div class="chips" role="group" aria-label="Activity of every character">${B.ACTIVITIES.map((a) => `<button type="button" data-everyone="${a}" aria-pressed="${a === 'idle'}">${says(a)}</button>`).join('')}</div>
 <div class="grid">${defs.map((d) => `<a class="card" href="characters/${d.id}.html" style="${field(d)}">${c(d)}<span><strong>${esc(d.name)}</strong><span>${esc(d.material)}${author(d) ? `, by ${author(d)}` : ''}</span></span></a>`).join('')}
 <a class="card yours" href="docs/contribute.html"><span><strong>Yours</strong><span>Add your character with a pull request</span></span></a></div></div>
-<section class="wrap part"><h2>Borders</h2><p class="lead">For profile pictures. Each person gets their own, from their name. They move when the pointer is on them.</p>${borders.map((d) => `<h3>${esc(d.name)}, ${esc(d.material)}</h3><div class="faces">${NAMES.slice(0, 12).map((n) => face(d, { seed: n, motion: 'hover' }, n[0].toUpperCase(), n)).join('')}</div>`).join('')}<p><a href="community.html">See them in a community</a>, or <a href="docs/communities.html">read how to use them</a>.</p></section>` });
+<section class="wrap part"><h2>Borders</h2><p class="lead">For any picture: profiles, players, products. Each name gives a different one. They move when the pointer is on them.</p>${borders.map((d) => `<h3>${esc(d.name)}, ${esc(d.material)}</h3><div class="faces">${NAMES.slice(0, 12).map((n) => face(d, { seed: n, motion: 'hover' }, n[0].toUpperCase(), n)).join('')}</div>`).join('')}<p><a href="community.html">See them in a list of 50,000</a>, or <a href="docs/borders-and-names.html">read how to use them</a>.</p></section>` });
 
 page('community.html', { title: 'Community', description: 'A made-up community with 50,000 messages, where each member has their own border and name effect.', body: `
 <div class="wrap part" id="community" style="padding-top:2.5rem"><h1>A big community</h1><p class="lead">50,000 made-up messages and 10,000 members, each with their own border and name. Put the pointer on someone, or scroll as fast as you can.</p>
 <div class="chips"><span class="chips" role="group" aria-label="Border">${[['', 'mixed'], ...borders.map((d) => [d.id, d.name])].map(([v, t]) => `<button type="button" data-border="${v}" aria-pressed="${!v}">${esc(t)}</button>`).join('')}</span><button type="button" data-speak aria-pressed="false">Everybody speaks</button></div>
-<div class="community"><div class="messages" tabindex="0" role="region" aria-label="Messages"><div></div></div><div class="members" tabindex="0" role="region" aria-label="Members"><div></div></div></div><p><a href="docs/communities.html">How to do this in your app</a></p></div>` });
+<div class="community"><div class="messages" tabindex="0" role="region" aria-label="Messages"><div></div></div><div class="members" tabindex="0" role="region" aria-label="Members"><div></div></div></div><p><a href="docs/borders-and-names.html">How to do this in your app</a></p></div>` });
 
 // ---- one page for each character
 defs.forEach((d, i) => {

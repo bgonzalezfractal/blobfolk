@@ -1,6 +1,6 @@
 {
   "name": "blobfolk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Create living characters for AI agents, drawn in code.",
   "author": { "name": "Benjamín González Guerrero" },
   "homepage": "https://github.com/bgonzalezfractal/blobfolk",

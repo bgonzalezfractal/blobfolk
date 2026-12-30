@@ -31,5 +31,5 @@ If the person asked their system for less motion, the character holds a pose for
 |---|---|
 | `auto` | Moves, unless the person asked for less motion |
 | `still` | Never moves |
-| `hover` | Moves only under the pointer. The one for [long lists](communities.html) |
+| `hover` | Moves only under the pointer. The one for [long lists](borders-and-names.html) |
 | `always` | Always moves |

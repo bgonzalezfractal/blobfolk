@@ -6,7 +6,7 @@
 
 > In development. Not on npm yet. Install it from GitHub:
 >
-> `npm install github:bgonzalezfractal/blobfolk#v0.2.0`
+> `npm install github:bgonzalezfractal/blobfolk#v0.3.0`
 
 **[See them alive, and read the docs](https://bgonzalezfractal.github.io/blobfolk/)**
 
@@ -50,7 +50,7 @@ agent.gesture('celebrate')
 | `colors` | `{ a, b, c, ink }`, any CSS colour, or the variables `--blob-a` `--blob-b` `--blob-c` `--blob-ink` |
 | `label` | decorative by default. `label` announces the state |
 
-**In a chat or a community:** `<Border is="hiedra" seed={user.id} trigger=".row"><img … /></Border>` puts a living border around a profile picture, and `<Name seed={user.id} trigger=".row">` colours the name. They move only when the row is under the pointer, and at rest nothing runs. Borders: `cometa` light, `hiedra` leaves, `trenza` cord. [How to use them](https://bgonzalezfractal.github.io/blobfolk/docs/communities.html), or make one with `npx blobfolk new <name> --border`.
+**Around a picture and in a name:** `<Border is="hiedra" seed={user.id}><img … /></Border>` puts a living border around any square or round picture, and `<Name seed={user.id}>` colours a short text. Your app chooses the look, the colours and when they move. By default that is on hover, and at rest nothing runs. Borders: `cometa` light, `hiedra` leaves, `trenza` cord. [How to use them](https://bgonzalezfractal.github.io/blobfolk/docs/borders-and-names.html), or make one with `npx blobfolk new <name> --border`.
 
 **On a server, in an email, as a favicon:** `import 'blobfolk/gota'`, then `renderStill('gota', { seed, activity, size: 32 })` gives an SVG. With React, that same import puts the still in the server HTML.
 
