@@ -90,6 +90,18 @@ A character runs shader code on the GPU of whoever visits. Only install characte
 
 Open a pull request with your character: `npm run add <name>` prepares everything. The steps, and what gets merged, are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Light
+
+The same small character drawn by each library, 40 pixels wide, on an Apple M1 Max:
+
+| | Download | First picture | 50 moving |
+|---|---|---|---|
+| **Blobfolk** | 14 KB | 181 ms | 30% of a core |
+| lottie-web, light build | 48 KB | 233 ms | 51% |
+| dotlottie-web | 494 KB | 742 ms | 59% |
+
+At rest, all of them use almost nothing. Blobfolk redraws small characters 20 times per second and the others 60, which explains most of the last column. Lottie plays animations made by a designer and Blobfolk draws characters from code, so choose by what you need first. Method, limits and more numbers: [docs/performance.md](docs/performance.md). Repeat it with `npm run bench`.
+
 ## Good to know
 
 - One WebGL context for the whole page, however many characters. Nothing is drawn offscreen or in a hidden tab.

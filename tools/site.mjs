@@ -40,7 +40,7 @@ const author = (d) => (/^[\w-]+$/.test(d.author ?? '') ? d.author : '');
 
 const DOCS = [
   ['docs/start.html', 'Start', 'site/docs/start.md'], ['docs/states.html', 'What it is doing', 'site/docs/states.md'], ['docs/looks.html', 'Looks', 'site/docs/looks.md'],
-  ['docs/borders-and-names.html', 'Borders and names', 'site/docs/borders-and-names.md'], ['docs/stills.html', 'Still images', 'site/docs/stills.md'], ['docs/options.html', 'All options', 'site/docs/options.md'], ['docs/flat.html', 'Make one with shapes', 'docs/new-drawing.md'], ['docs/make.html', 'Make one with a shader', 'docs/new-character.md'], ['docs/border.html', 'Make a border', 'docs/new-border.md'], ['docs/contribute.html', 'Add it to the library', 'CONTRIBUTING.md'],
+  ['docs/borders-and-names.html', 'Borders and names', 'site/docs/borders-and-names.md'], ['docs/stills.html', 'Still images', 'site/docs/stills.md'], ['docs/options.html', 'All options', 'site/docs/options.md'], ['docs/performance.html', 'Performance', 'docs/performance.md'], ['docs/flat.html', 'Make one with shapes', 'docs/new-drawing.md'], ['docs/make.html', 'Make one with a shader', 'docs/new-character.md'], ['docs/border.html', 'Make a border', 'docs/new-border.md'], ['docs/contribute.html', 'Add it to the library', 'CONTRIBUTING.md'],
 ];
 const icon = B.renderStill('gota', { size: 24 });
 function page(path, { title, description, body }) {

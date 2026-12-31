@@ -1,0 +1,11 @@
+{
+  "name": "blobfolk-bench",
+  "private": true,
+  "type": "module",
+  "description": "What the comparison in docs/performance.md needs. Not part of the library.",
+  "dependencies": {
+    "@lottiefiles/dotlottie-web": "0.84.0",
+    "@rive-app/canvas-lite": "2.60.0",
+    "lottie-web": "5.13.0"
+  }
+}

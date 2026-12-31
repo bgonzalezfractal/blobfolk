@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-31",
+  "computer": "Apple M1 Max, 64 GB",
+  "chrome": "159.0.8154.113",
+  "rounds": 5,
+  "cases": {
+    "blobfolk-flat": {
+      "name": "Blobfolk, flat character",
+      "kb": 13.7,
+      "first": [
+        178.5,
+        180.5,
+        200.8
+      ],
+      "rest": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "move": [
+        28,
+        29.5,
+        30.6
+      ]
+    },
+    "blobfolk-shader": {
+      "name": "Blobfolk, shader character (Gota)",
+      "kb": 17,
+      "first": [
+        190,
+        195.2,
+        215.4
+      ],
+      "rest": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "move": [
+        33.4,
+        36.8,
+        39.9
+      ]
+    },
+    "lottie-svg": {
+      "name": "lottie-web, light build, SVG",
+      "kb": 48.4,
+      "first": [
+        227.8,
+        233.2,
+        252.1
+      ],
+      "rest": [
+        0.1,
+        0.2,
+        2.5
+      ],
+      "move": [
+        46.7,
+        51.1,
+        54.8
+      ]
+    },
+    "dotlottie": {
+      "name": "dotlottie-web",
+      "kb": 493.8,
+      "first": [
+        736.4,
+        741.8,
+        765.4
+      ],
+      "rest": [
+        0.1,
+        0.1,
+        0.2
+      ],
+      "move": [
+        47.9,
+        59.3,
+        67.6
+      ]
+    },
+    "rive": {
+      "name": "Rive, canvas-lite",
+      "kb": 440.8
+    }
+  }
+}

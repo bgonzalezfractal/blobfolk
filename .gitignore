@@ -5,3 +5,5 @@ dist/
 reference/ronda-mesh/bundle.js
 character-check/
 _site/
+bench/shot-*.png
+bench/package-lock.json
