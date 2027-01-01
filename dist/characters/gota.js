@@ -1,4 +1,4 @@
-import"../chunks/6O3R3H3N.js";import{d as U,l as F}from"../chunks/DROARJTD.js";import"../chunks/PJ5KQHDG.js";var J=`
+import"../chunks/6NFNJR2Q.js";import{d as U,n as F}from"../chunks/WOGVYGGP.js";import"../chunks/PJ5KQHDG.js";var J=`
 vec3 dropP;float gScale;
 // where the companions are: drop, second ear, three working drops
 vec3 orb(float i){float a=p_spin+i*2.0944;return vec3(cos(a)*1.32,.12+sin(a*2.+i)*.12+sin(a)*.42,sin(a)*.75+.1);}

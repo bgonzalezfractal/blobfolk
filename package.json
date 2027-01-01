@@ -1,6 +1,6 @@
 {
   "name": "blobfolk",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Living characters for AI agents, drawn in code. One small shader each, no dependencies.",
   "type": "module",
@@ -50,6 +50,30 @@
       "types": "./dist/characters/pliego.d.ts",
       "default": "./dist/characters/pliego.js"
     },
+    "./vela": {
+      "types": "./dist/characters/vela.d.ts",
+      "default": "./dist/characters/vela.js"
+    },
+    "./caracol": {
+      "types": "./dist/characters/caracol.d.ts",
+      "default": "./dist/characters/caracol.js"
+    },
+    "./muelle": {
+      "types": "./dist/characters/muelle.d.ts",
+      "default": "./dist/characters/muelle.js"
+    },
+    "./croa": {
+      "types": "./dist/characters/croa.d.ts",
+      "default": "./dist/characters/croa.js"
+    },
+    "./garabato": {
+      "types": "./dist/characters/garabato.d.ts",
+      "default": "./dist/characters/garabato.js"
+    },
+    "./tucan": {
+      "types": "./dist/characters/tucan.d.ts",
+      "default": "./dist/characters/tucan.js"
+    },
     "./cometa": {
       "types": "./dist/borders/cometa.d.ts",
       "default": "./dist/borders/cometa.js"
@@ -76,6 +100,7 @@
     "src/borders",
     "docs/new-character.md",
     "docs/new-border.md",
+    "docs/new-drawing.md",
     "skills"
   ],
   "sideEffects": [

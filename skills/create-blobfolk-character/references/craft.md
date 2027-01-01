@@ -13,6 +13,12 @@ Look at them: [assets/characters.jpg](../assets/characters.jpg), or alive with `
 | Pila | matte ceramic | three stacked pieces | a mechanism: turns, lifts, clicks |
 | Nube | weather | cloud with its own rain and sun | air: drifts, swells, never lands |
 | Pliego | folded paper | sitting fox with a big tail | paper: only folds |
+| Vela | warm wax | melting candle with a flame | two things at once: heavy wax, weightless flame |
+| Caracol | mother-of-pearl | snail with a spiral shell and eye stalks | telescopes; the shell is a rigid weight |
+| Muelle | polished steel | coil spring with a small head | a real spring: presses, releases, overshoots |
+| Croa | pixels (flat) | squat frog with eyes on top | whole squares, 12 per second |
+| Garabato | one marker line (flat) | cat with a tail that becomes things | the same line changes shape |
+| Tucán | cut paper (flat) | bird with an enormous beak | rigid pieces on pins |
 
 ## Six things they share
 

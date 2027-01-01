@@ -1,4 +1,4 @@
-import{a as w,b as u}from"../chunks/6O3R3H3N.js";import{l as d}from"../chunks/DROARJTD.js";import"../chunks/PJ5KQHDG.js";var s=(a,o,f,b,r,i)=>({name:a,a:o,b:f,c:b,ink:d(f,"#000000",.45),accent:f,glow:o,surface:{light:r,dark:i}}),z=w({id:"trenza",name:"Trenza",material:"woven cord",shader:`
+import{a as w,b as u}from"../chunks/6NFNJR2Q.js";import{n as d}from"../chunks/WOGVYGGP.js";import"../chunks/PJ5KQHDG.js";var s=(a,o,f,b,r,i)=>({name:a,a:o,b:f,c:b,ink:d(f,"#000000",.45),accent:f,glow:o,surface:{light:r,dark:i}}),z=w({id:"trenza",name:"Trenza",material:"woven cord",shader:`
 vec4 border(vec2 uv){
   vec2 s=bfStrip(uv);float r=.056*t_thick,n=t_cords,amp=.062,mid=.105;
   float go=s.x*2.*PI*t_knots+uTime*1.1+p_spin;

@@ -108,6 +108,20 @@ export interface CharacterDefinition {
      * The box asked for by the app is -1..1; the stage goes a little beyond it (see BLEED) for jumps and sparks.
      */
     shader: string;
+    /** Instead of a shader: draws one frame on a 2D canvas. Made by defineDrawing(). */
+    paint?(target: CanvasRenderingContext2D, frame: {
+        params: Float32Array;
+        gazeX: number;
+        gazeY: number;
+        time: number;
+    }, look: Look, colors: {
+        a: string;
+        b: string;
+        c: string;
+        ink: string;
+    }, pixels: number, tiny: boolean): void;
+    /** Pixel art: squares per side. The browser must not smooth it. */
+    pixels?: number;
     /** Optional RGBA texture, generated once. Read it as `uTex`. */
     texture?: {
         size: number;

@@ -12,7 +12,8 @@ export interface Job {
     colors: Colors;
     frame: Frame;
     pixels: number;
-    target: CanvasRenderingContext2D;
+    target: CanvasRenderingContext2D; /** Shown at 24 CSS pixels or less. */
+    tiny?: boolean;
 }
 /** Something the engine asks for work on every tick. */
 export interface Client {
@@ -62,6 +63,8 @@ declare class Engine {
     get available(): boolean;
     /** There is a context, or there will be one again after a loss. */
     get supported(): boolean;
+    /** This one can move here. Flat drawings always can. */
+    can(def: CharacterDefinition): boolean;
     private start;
     private listening;
     /** A context restored after a crash draws, but copying from it gives nothing. So the next one is always new. */
@@ -82,7 +85,7 @@ declare class Engine {
     private first;
     private paint;
     /** Draws jobs whose shaders are ready. Several share each pass. */
-    render(jobs: Job[]): void;
+    render(all: Job[]): void;
     add(client: Client): void;
     remove(client: Client): void;
     wake(): void;

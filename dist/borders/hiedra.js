@@ -1,4 +1,4 @@
-import{a as M,b as k}from"../chunks/6O3R3H3N.js";import{l as m}from"../chunks/DROARJTD.js";import"../chunks/PJ5KQHDG.js";var a=(g,l,r,x,p,h)=>({name:g,a:l,b:r,c:x,ink:m(r,"#000000",.35),accent:r,glow:l,surface:{light:p,dark:h}}),L=M({id:"hiedra",name:"Hiedra",material:"living leaves",shader:`
+import{a as M,b as k}from"../chunks/6NFNJR2Q.js";import{n as m}from"../chunks/WOGVYGGP.js";import"../chunks/PJ5KQHDG.js";var a=(g,l,r,x,p,h)=>({name:g,a:l,b:r,c:x,ink:m(r,"#000000",.35),accent:r,glow:l,surface:{light:p,dark:h}}),L=M({id:"hiedra",name:"Hiedra",material:"living leaves",shader:`
 float leaf(vec2 q,float l,float w){q.x-=l*.5;q.y=abs(q.y);float x=clamp(q.x/l+.5,0.,1.);float h=w*sin(PI*pow(x,.72));return max(q.y-h,abs(q.x)-l*.5)*.75;}
 float stem(float x){return .04+sin(x*2.*PI*t_weave)*.03;}
 vec4 border(vec2 uv){

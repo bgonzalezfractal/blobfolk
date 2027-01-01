@@ -1,4 +1,4 @@
-import{a as g,b as k}from"../chunks/6O3R3H3N.js";import{l as x}from"../chunks/DROARJTD.js";import"../chunks/PJ5KQHDG.js";var f=(n,o,c,t,d,p)=>({name:n,a:o,b:c,c:t,ink:t,accent:c,glow:o,surface:{light:d,dark:p}}),A=g({id:"cometa",name:"Cometa",material:"trails of light",shader:`
+import{a as g,b as k}from"../chunks/6NFNJR2Q.js";import{n as x}from"../chunks/WOGVYGGP.js";import"../chunks/PJ5KQHDG.js";var f=(n,o,c,t,d,p)=>({name:n,a:o,b:c,c:t,ink:t,accent:c,glow:o,surface:{light:d,dark:p}}),A=g({id:"cometa",name:"Cometa",material:"trails of light",shader:`
 vec4 border(vec2 uv){
   vec2 s=bfStrip(uv);float w=.075*t_width,mid=.1;
   float turn=s.x*t_way+p_spin/(2.*PI)-uTime*.16*t_way*t_way;

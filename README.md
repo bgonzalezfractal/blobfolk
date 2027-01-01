@@ -2,11 +2,11 @@
 
 **Living characters for AI agents, drawn in code.** Give an agent a body that breathes, looks at things and shows what it is doing. The same name always gives the same unique character. One small shader each, no dependencies, no images.
 
-![Ronda, Gota, Chispa, Tilde, Pila, Nube and Pliego](docs/characters.jpg)
+![Ronda, Gota, Chispa, Tilde, Pila, Nube, Pliego, Vela, Caracol, Muelle, Croa, Garabato and Tucán](docs/characters.jpg)
 
 > In development. Not on npm yet. Install it from GitHub:
 >
-> `npm install github:bgonzalezfractal/blobfolk#v0.3.0`
+> `npm install github:bgonzalezfractal/blobfolk#v0.4.0`
 
 **[See them alive, and read the docs](https://bgonzalezfractal.github.io/blobfolk/)**
 
@@ -41,7 +41,7 @@ agent.gesture('celebrate')
 
 | | |
 |---|---|
-| Characters | `ronda` plush, `gota` glass, `chispa` light, `tilde` ink, `pila` ceramic, `nube` weather, `pliego` folded paper. Only the ones you use are downloaded |
+| Characters | `ronda` plush, `gota` glass, `chispa` light, `tilde` ink, `pila` ceramic, `nube` weather, `pliego` folded paper, `vela` wax and fire, `caracol` mother-of-pearl, `muelle` steel, and flat ones: `croa` pixels, `garabato` one marker line, `tucan` cut paper. Only the ones you use are downloaded |
 | `activity` | idle, listening, thinking, speaking, working, waiting, done, failed |
 | `feeling` | neutral, happy, curious, worried, surprised, sleepy |
 | `gesture()` | nod, wave, celebrate |
@@ -59,13 +59,14 @@ agent.gesture('celebrate')
 ## Make your own
 
 ```sh
-npx blobfolk new ajolote            # one file, ready to change
+npx blobfolk new ajolote --2d       # one file, ready to change, drawn with simple shapes
+npx blobfolk new ajolote            # the same with a shader: fur, glass, metal
 npx blobfolk preview ajolote.ts     # every state and variation, reloads when you save
 npx blobfolk check ajolote.ts       # finds what is broken and takes pictures of every state
 npx blobfolk export ajolote.ts      # one HTML file to open, send or host anywhere
 ```
 
-Import the file and it answers to its name like the others: `<Character is="ajolote" />`. Guide: [docs/new-character.md](docs/new-character.md).
+Import the file and it answers to its name like the others: `<Character is="ajolote" />`. You do not need to know shaders: a flat character is a list of shapes, or pixels typed as text, and it already has every state. Guides: [with shapes](docs/new-drawing.md), [with a shader](docs/new-character.md).
 
 ### Or ask your coding agent
 
@@ -88,6 +89,18 @@ A character runs shader code on the GPU of whoever visits. Only install characte
 ### Add it to the library
 
 Open a pull request with your character: `npm run add <name>` prepares everything. The steps, and what gets merged, are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Light
+
+The same small character drawn by each library, 40 pixels wide, on an Apple M1 Max:
+
+| | Download | First picture | 50 moving |
+|---|---|---|---|
+| **Blobfolk** | 14 KB | 181 ms | 30% of a core |
+| lottie-web, light build | 48 KB | 233 ms | 51% |
+| dotlottie-web | 494 KB | 742 ms | 59% |
+
+At rest, all of them use almost nothing. Blobfolk redraws small characters 20 times per second and the others 60, which explains most of the last column. Lottie plays animations made by a designer and Blobfolk draws characters from code, so choose by what you need first. Method, limits and more numbers: [docs/performance.md](docs/performance.md). Repeat it with `npm run bench`.
 
 ## Good to know
 
