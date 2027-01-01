@@ -1,6 +1,6 @@
 {
   "name": "blobfolk",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Living characters for AI agents, drawn in code. One small shader each, no dependencies.",
   "type": "module",

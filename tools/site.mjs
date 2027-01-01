@@ -69,7 +69,7 @@ const NAMES = ['ana-research', 'support-bot', 'garden-helper', 'invoices', 'nigh
 const first = defs.find((d) => d.id === 'gota') ?? defs[0], NAME = 'garden-helper';
 page('index.html', { description: 'Give your AI agent a living body, drawn in code. It shows when it is thinking, working, waiting for you or done.', body: `
 <section class="stage" data-stage style="${field(first)}"><div class="wrap"><div class="hero">
-<div class="say"><h1>Give your agent a body</h1><p class="lead">Living characters for AI agents, drawn in code. They breathe, look around and show what they are doing.</p>${code(install)}<a class="btn" href="docs/start.html">Start</a></div>
+<div class="say"><h1>Give your agent a body</h1><p class="lead">Living characters for AI agents, drawn in code. They breathe, look around and show what they are doing.</p>${code(install)}<a class="btn" href="docs/start.html">Start</a><p class="small">14 KB to download, character included. <a href="docs/performance.html">See how it compares</a></p></div>
 <div class="act"><div class="actor">${c(first)}</div><div class="chips" role="group" aria-label="Activity">${chips('activity', B.ACTIVITIES, 'idle', says)}</div></div></div>
 <div class="cast" role="group" aria-label="Character">${defs.map((d) => `<button type="button" data-set="is" data-v="${d.id}" data-l="${esc(d.palettes[0].surface.light)}" data-d="${esc(d.palettes[0].surface.dark)}" aria-pressed="${d === first}">${c(d)}${esc(d.name)}</button>`).join('')}</div></div></section>
 <section class="wrap part"><h2>The same name is always the same one</h2><p class="lead">Type your agent’s name. It decides the colours, proportions, eyes and extras of each character.</p>

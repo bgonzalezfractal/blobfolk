@@ -28,7 +28,7 @@ Copy this list and keep it up to date:
 Run `npx --no-install blobfolk help`. If it fails, add the library with the project's package manager:
 
 ```sh
-npm install github:bgonzalezfractal/blobfolk#v0.3.0
+npm install github:bgonzalezfractal/blobfolk#v0.4.0
 ```
 
 With no project, make an empty folder, run `npm init -y` there and do the same. Look at `node_modules/blobfolk/src/characters/`: they are the finished characters, in readable code.

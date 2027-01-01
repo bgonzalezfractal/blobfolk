@@ -6,7 +6,7 @@
 
 > In development. Not on npm yet. Install it from GitHub:
 >
-> `npm install github:bgonzalezfractal/blobfolk#v0.3.0`
+> `npm install github:bgonzalezfractal/blobfolk#v0.4.0`
 
 **[See them alive, and read the docs](https://bgonzalezfractal.github.io/blobfolk/)**
 
